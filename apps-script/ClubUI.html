@@ -577,14 +577,25 @@ TLV.money = () => {
 
 TLV.subst = () => {
   const ui = S.ui.clsub || (S.ui.clsub = {tr: '', from: today(), to: addDays(today(), 7)});
-  const slots = (S.D.slots || []).filter(s => s.status === 'open' && s.trainerId === ui.tr && s.date >= ui.from && s.date <= ui.to).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const cnt = id => S.D.bookings.filter(b => b.slotId === id && b.status === 'booked').length;
-  $('#tlb').innerHTML = `<p class="small muted" style="margin-top:0">Тренер заболел или в отпуске? Выберите его и период — появятся его занятия. Назначьте замену или отмените занятия: записанные ученики получат сообщение в Telegram.</p>
+  const inP = d => d >= ui.from && d <= ui.to;
+  const slots = (S.D.slots || []).filter(s => (s.status === 'open' || s.status === 'done') && s.trainerId === ui.tr && inP(s.date)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const resIds = {}; slots.forEach(s => { if (s.resultId) resIds[s.resultId] = 1; });
+  const marked = (S.D.lessons || []).filter(l => !l.eventId && l.trainerId === ui.tr && inP(l.date) && !resIds[l.id]).map(l => ({id: l.id, date: l.date, time: l.time, t: 'Индивидуальное: ' + cName(l.clientId), h: l.hours}))
+    .concat((S.D.events || []).filter(e => ids(e.trainerIds).includes(ui.tr) && inP(e.date) && !resIds[e.id]).map(e => ({id: e.id, date: e.date, time: e.time, t: (typeInfo(e.type).name || '') + ': ' + (e.title || ''), h: e.hours, n: ids(e.clientIds).length})))
+    .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const groups = (S.D.groups || []).filter(g => g.active !== false && ids(g.trainerIds).includes(ui.tr));
+  const cnt = id => S.D.bookings.filter(b => b.slotId === id && (b.status === 'booked' || b.status === 'attended')).length;
+  const row = (name, v, html, on) => `<label><input type="checkbox" name="${name}" value="${v}" ${on ? 'checked' : ''}> ${html}</label>`;
+  const any = slots.length || marked.length || groups.length;
+  $('#tlb').innerHTML = `<p class="small muted" style="margin-top:0">Тренер заболел или в отпуске? Выберите его и период. Появятся его занятия в расписании и уже отмеченные занятия: замена переносит их на другого тренера везде — в расписании, в записях, в отметках и в часах для актов. Отметить можно и группы, которые он ведёт.</p>
     <div class="tl-pick"><div>${fld('Кого заменить', sel('str', trOpts(false, '— выберите тренера —'), ui.tr, 'id="str"'))}</div>
       <div style="min-width:150px;flex:0">${fld('С', `<input type="date" class="inp" id="sf" value="${ui.from}">`)}</div><div style="min-width:150px;flex:0">${fld('По', `<input type="date" class="inp" id="st" value="${ui.to}">`)}</div></div>
-    ${!ui.tr ? `<div class="card">${empty('Выберите тренера')}</div>` : !slots.length ? `<div class="card">${empty('В этот период у тренера нет открытых занятий в расписании')}</div>` : `
-    <div class="card"><div class="ms"><div class="ms-l">${slots.map(s => `<label><input type="checkbox" name="sl" value="${s.id}" checked> <b>${wd(s.date)}, ${fd(s.date)} ${esc(s.time)}</b> — ${esc(s.title)} <span class="small muted">· записано ${cnt(s.id)}</span></label>`).join('')}</div></div>
-      <div class="fg" style="margin-top:12px">${fld('Что сделать', sel('mode', [['replace', 'Назначить замену'], ['cancel', 'Отменить занятия']], 'replace', 'id="smode"'))}
+    ${!ui.tr ? `<div class="card">${empty('Выберите тренера')}</div>` : !any ? `<div class="card">${empty('В этот период у тренера нет занятий')}</div>` : `
+    <div class="card">
+      ${slots.length ? `<div class="sect-t">Занятия в расписании</div><div class="ms"><div class="ms-l">${slots.map(s => row('sl', s.id, `<b>${wd(s.date)}, ${fd(s.date)} ${esc(s.time)}</b> — ${esc(s.title)} <span class="small muted">· ${s.status === 'done' ? 'уже проведено и отмечено' : 'записано ' + cnt(s.id)}</span>`, true)).join('')}</div></div>` : ''}
+      ${marked.length ? `<div class="sect-t" style="margin-top:12px">Уже отмеченные занятия</div><div class="small muted" style="margin-bottom:4px">Отметьте те, что на самом деле провёл другой тренер, — они перейдут к нему вместе с часами.</div><div class="ms"><div class="ms-l">${marked.map(m => row('mk', m.id, `<b>${wd(m.date)}, ${fd(m.date)} ${esc(m.time || '')}</b> — ${esc(m.t)} <span class="small muted">· ${fh(m.h)} ч${m.n ? ' · ' + m.n + ' уч.' : ''}</span>`, false)).join('')}</div></div>` : ''}
+      ${groups.length ? `<div class="sect-t" style="margin-top:12px">Группы тренера</div><div class="small muted" style="margin-bottom:4px">Отметьте, если тренер передаёт группы насовсем — новый тренер будет подставляться при отметке занятий группы.</div>${chk('sgrp', 'Передать новому тренеру группы: ' + groups.map(g => esc(g.name)).join(', '), false)}` : ''}
+      <div class="fg" style="margin-top:12px">${fld('Что сделать', sel('mode', [['replace', 'Назначить замену'], ['cancel', 'Отменить занятия в расписании']], 'replace', 'id="smode"'))}
         <div id="stto">${fld('Кто заменит', sel('toTrainerId', trOpts(false, '— выберите —').filter(x => x[0] !== ui.tr), '', 'id="sto"'))}</div>
         ${fld('Причина (увидят ученики)', inp('reason', '', 'id="srs" placeholder="Например: болезнь тренера"'), 'full')}
         <div class="full">${chk('notify', 'Сообщить записанным ученикам и новому тренеру в Telegram', true)}</div></div>
@@ -595,14 +606,18 @@ TLV.subst = () => {
   if (!$('#sgo')) return;
   $('#smode').onchange = e => { $('#stto').style.display = e.target.value === 'cancel' ? 'none' : ''; };
   $('#sgo').onclick = async () => {
-    const ids = $$('[name=sl]').filter(x => x.checked).map(x => x.value);
+    const ids2 = $$('[name=sl]').filter(x => x.checked).map(x => x.value);
+    const mk = $$('[name=mk]').filter(x => x.checked).map(x => x.value);
+    const grp = !!($('[name=sgrp]') && $('[name=sgrp]').checked);
     const mode = $('#smode').value;
-    if (!ids.length) return toast('Отметьте занятия', true);
+    if (mode === 'cancel') { const op = ids2.filter(id => S.m.slots[id] && S.m.slots[id].status === 'open'); if (!op.length) return toast('Отметьте занятия в расписании', true); }
+    else if (!ids2.length && !mk.length && !grp) return toast('Отметьте занятия', true);
     if (mode === 'replace' && !$('#sto').value) return toast('Выберите, кто заменит', true);
-    if (!(await askYes(mode === 'cancel' ? `Отменить ${ids.length} занятий?` : `Передать ${ids.length} занятий тренеру ${tName($('#sto').value)}?`, mode === 'cancel' ? 'Отменить занятия' : 'Назначить'))) return;
+    const n = ids2.length + mk.length;
+    if (!(await askYes(mode === 'cancel' ? `Отменить занятия в расписании?` : `Передать тренеру ${tName($('#sto').value)}: занятий — ${n}${grp ? ', и группы' : ''}?`, mode === 'cancel' ? 'Отменить занятия' : 'Назначить замену'))) return;
     try {
-      const n = await call('substitute', {slotIds: ids, mode, toTrainerId: $('#sto') ? $('#sto').value : '', reason: $('#srs').value, notify: $('[name=notify]').checked});
-      toast(mode === 'cancel' ? 'Отменено занятий: ' + n : 'Замена назначена: ' + n); await reload();
+      const r = await call('substitute', {slotIds: ids2, markedIds: mode === 'cancel' ? [] : mk, groups: mode !== 'cancel' && grp, fromTrainerId: ui.tr, mode, toTrainerId: $('#sto') ? $('#sto').value : '', reason: $('#srs').value, notify: $('[name=notify]').checked});
+      toast(mode === 'cancel' ? 'Отменено занятий: ' + r : 'Замена назначена: ' + r); await reload();
     } catch (e) { fail(e); }
   };
 };

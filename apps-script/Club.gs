@@ -773,11 +773,12 @@ function sendCard_(user, p) {
 // ---------------------------------------------------------------------------
 let _auditWho = null; // кто решает заявку (приложение / Telegram) — для журнала
 const AUDIT_ROLES = ['admin', 'manager', 'trainer'];
-const AUDIT_SKIP = ['markSeen', 'saveHome', 'logError', 'decideBooking', 'avatarSet', 'avatarDel', 'clubTickNow', 'botRunNow'];
+const AUDIT_SKIP = ['devSeen', 'devSettings', 'markSeen', 'saveHome', 'logError', 'decideBooking', 'avatarSet', 'avatarDel', 'clubTickNow', 'botRunNow'];
 const PRESENCE_BG = ['pendingInfo', 'apkInfo', 'markSeen', 'ping', 'brandFont', 'logError', 'avatarsLoad', 'avatarGet', 'getMessages'];
 const PRESENCE_GAP = 20 * 60 * 1000;
 // [раздел, «что сделал», таблица для поиска объекта по id]
 const AUDIT_LABEL = {
+  devCreate: ['settings', 'Создал запрос на доработку'], devReply: ['settings', 'Ответил по доработке'],
   logout: ['auth', 'Вышел из приложения'], changePassword: ['auth', 'Сменил пароль'],
   saveTrainer: ['people', 'Сохранил тренера', 'trainers'], saveClient: ['people', 'Сохранил ученика', 'clients'], savePartner: ['people', 'Сохранил партнёра', 'partners'],
   deleteTrainer: ['people', 'Удалил тренера', 'trainers'], deleteClient: ['people', 'Удалил ученика', 'clients'], deletePartner: ['people', 'Удалил партнёра', 'partners'], archive: ['people', 'Архив / восстановление'],
@@ -939,6 +940,219 @@ function auditLog_(user, p) {
   const people = Object.keys(S).map(k => S[k]).map(o => Object.assign(o, { name: o.name || (U[o.id] && U[o.id].name) || o.id, days: Object.keys(o.days).sort().map(d => ({ d, m: o.days[d] })) }))
     .sort((a, b) => b.minutes - a.minutes || b.acts - a.acts);
   return { from, to, cats: AUDIT_CATS, users, people, actions: acts.slice(0, 1500), total: acts.length, visits: vis.slice(0, 500) };
+}
+
+// ---------------------------------------------------------------------------
+// Календарь: всё, что происходит в клубе, за выбранный диапазон — расписание, отмеченные занятия,
+// группы и события, мероприятия клуба и их репетиции, аренда, свободное время тренеров.
+// ---------------------------------------------------------------------------
+function calendarData_(user, p) {
+  const from = isDate_(p.from) ? p.from : today_(), to0 = isDate_(p.to) ? p.to : addDays_(from, 6);
+  const to = to0 > addDays_(from, 92) ? addDays_(from, 92) : to0;
+  const inR = d => d && d >= from && d <= to;
+  const tr = user.role === 'trainer' ? user.trainerId : '';
+  const out = [];
+  const TR = {}; tbl_('trainers').rows.forEach(t => { TR[t.id] = t.name; });
+  const lessons = tbl_('lessons').rows.filter(l => inR(l.date));
+  const events = tbl_('events').rows.filter(e => inR(e.date) && (!tr || ids_(e.trainerIds).indexOf(tr) >= 0));
+  const done = {};
+  lessons.filter(l => !l.eventId && (!tr || l.trainerId === tr)).forEach(l => {
+    done[l.id] = 1;
+    out.push({ k: 'lesson', id: l.id, date: l.date, time: l.time || '', hours: +l.hours || 0, type: l.type || 'ind', title: l.clientName || '', trainerIds: [l.trainerId], clientIds: [l.clientId],
+      sub: l.subId ? '' : 'без абонемента', notes: l.notes || '' });
+  });
+  events.forEach(e => {
+    done[e.id] = 1;
+    out.push({ k: 'event', id: e.id, date: e.date, time: e.time || '', hours: +e.hours || 0, type: e.type, title: e.title || typeOf_(e.type).name, trainerIds: ids_(e.trainerIds), clientIds: ids_(e.clientIds),
+      hall: e.location || '', notes: e.notes || '' });
+  });
+  const BK = {}; tbl_('bookings').rows.forEach(b => { if (b.status === 'booked' || b.status === 'pending' || b.status === 'attended') BK[b.slotId] = (BK[b.slotId] || 0) + 1; });
+  tbl_('slots').rows.filter(x => inR(x.date) && (!tr || x.trainerId === tr)).forEach(x => {
+    if (x.status === 'done' && x.resultId && done[x.resultId]) {
+      const it = out.find(o => o.id === x.resultId); if (it) { it.hall = it.hall || x.hall || ''; it.slotId = x.id; }
+      return;
+    }
+    out.push({ k: 'slot', id: x.id, date: x.date, time: x.time || '', hours: +x.hours || 0, type: x.type, title: x.title || typeOf_(x.type).name, trainerIds: [x.trainerId], hall: x.hall || '',
+      status: x.status, booked: BK[x.id] || 0, capacity: +x.capacity || 0, notes: x.notes || '' });
+  });
+  const FR = {}; tbl_('regs').rows.forEach(r => { if (r.status !== 'cancelled') FR[r.festId] = (FR[r.festId] || 0) + 1; });
+  tbl_('fests').rows.filter(f => f.status !== 'cancelled').forEach(f => {
+    if (inR(f.date)) out.push({ k: 'fest', id: f.id, date: f.date, time: f.time || '', hours: 3, title: f.title, kind: FEST_KINDS[f.kind] || f.kind || '', hall: f.place || '', n: FR[f.id] || 0, capacity: +f.capacity || 0 });
+    (parseJson_(f.plan, []) || []).forEach((r, i) => { if (inR(r.date)) out.push({ k: 'plan', id: f.id + ':' + i, festId: f.id, date: r.date, time: r.time || '', hours: 1.5, title: (r.title || 'Репетиция') + ' — ' + f.title }); });
+  });
+  if (!tr) tbl_('rent').rows.forEach(r => {
+    const end = isDate_(r.endDate) && r.endDate > r.date ? r.endDate : r.date;
+    for (let d = r.date < from ? from : r.date; d <= end && d <= to; d = addDays_(d, 1))
+      out.push({ k: 'rent', id: r.id, date: d, time: r.unit === 'day' ? '' : (r.time || ''), hours: r.unit === 'day' ? 0 : (+r.hours || 1), title: 'Аренда: ' + (r.renter || ''), hall: r.hall || '', paid: !!r.paid, allDay: r.unit === 'day' });
+  });
+  tbl_('avail').rows.filter(w => inR(w.date) && (!tr || w.trainerId === tr)).forEach(w => {
+    const a = hm_(w.from), b = hm_(w.to);
+    out.push({ k: 'avail', id: w.id, date: w.date, time: w.from || '', hours: a >= 0 && b > a ? (b - a) / 60 : 1, title: 'Свободен: ' + (TR[w.trainerId] || w.trainerName || ''), trainerIds: [w.trainerId], hall: w.hall || '' });
+  });
+  out.forEach(o => { if (o.trainerIds) o.trainers = o.trainerIds.map(id => TR[id] || '').filter(Boolean).join(', '); });
+  return { from, to, items: out.sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99'))) };
+}
+/** Отмеченное занятие или событие по id — для правки из календаря и истории (даже старше двух месяцев). */
+function markedGet_(user, p) {
+  const l = find_('lessons', p.id);
+  if (l && !l.eventId) { if (user.role === 'trainer' && l.trainerId !== user.trainerId) throw new Error('Нет доступа'); return { k: 'lesson', row: l }; }
+  const e = find_('events', l && l.eventId ? l.eventId : p.id);
+  if (!e) throw new Error('Занятие не найдено — возможно, его удалили');
+  if (user.role === 'trainer' && ids_(e.trainerIds).indexOf(user.trainerId) < 0) throw new Error('Нет доступа');
+  return { k: 'event', row: e };
+}
+
+// ---------------------------------------------------------------------------
+// «Доработки»: запросы администраторов разработчику (Claude).
+// Хранятся в листе «Доработки»; если подключён закрытый репозиторий GitHub — каждый запрос становится задачей (issue),
+// ответы разработчика приходят комментариями и видны здесь же. Токен GitHub хранится в свойствах скрипта и в таблицу не попадает.
+// ---------------------------------------------------------------------------
+const DEV_KIND = { feature: ['💡', 'Доработка', 'доработка'], bug: ['🐞', 'Ошибка', 'ошибка'], question: ['❓', 'Вопрос', 'вопрос'] };
+const DEV_ST = { new: 'Новый', work: 'В работе', reply: 'Нужен ваш ответ', done: 'Готово', closed: 'Закрыт' };
+function devProps_() { return PropertiesService.getScriptProperties(); }
+function devRepo_() { return String(devProps_().getProperty('dev_repo') || '').trim(); }
+function devToken_() { return String(devProps_().getProperty('dev_token') || '').trim(); }
+function devGh_(method, path, body) {
+  const t = devToken_(), repo = devRepo_();
+  if (!t || !repo) return null;
+  const r = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + path, { method: method, muteHttpExceptions: true, contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, payload: body ? JSON.stringify(body) : undefined });
+  const code = r.getResponseCode();
+  if (code < 200 || code > 299) throw new Error(code === 401 ? 'GitHub: токен неверный или истёк' : code === 403 ? 'GitHub: у токена нет прав на репозиторий (нужны Issues и Contents: чтение и запись)' : code === 404 ? 'GitHub: репозиторий не найден' : 'GitHub ответил ' + code);
+  return parseJson_(r.getContentText(), {});
+}
+function devFolder_() { return mediaSub_('Доработки — скриншоты'); }
+function devView_(r) {
+  return { id: r.id, num: +r.num || 0, kind: r.kind, module: r.module, title: r.title, text: r.text, status: r.status || 'new', images: parseJson_(r.images, []) || [],
+    thread: parseJson_(r.thread, []) || [], ghNum: +r.ghNum || 0, seen: +r.seen || 0, createdBy: r.createdBy, createdAt: r.createdAt, updatedAt: r.updatedAt };
+}
+/** Подтянуть ответы и статусы из GitHub (не чаще раза в 2 минуты). */
+function devSync_(force) {
+  if (!devToken_() || !devRepo_()) return;
+  const c = cache_(); if (!force && c.get('dev_sync')) return; c.put('dev_sync', '1', 120);
+  const rows = tbl_('devreq').rows.filter(r => +r.ghNum);
+  if (!rows.length) return;
+  const issues = devGh_('get', '/issues?state=all&per_page=100&sort=updated&direction=desc') || [];
+  const IS = {}; issues.forEach(i => { IS[i.number] = i; });
+  rows.forEach(r => {
+    const i = IS[+r.ghNum]; if (!i) return;
+    const th = parseJson_(r.thread, []) || [];
+    const known = {}; th.forEach(m => { if (m.gid) known[m.gid] = 1; });
+    let changed = false;
+    if (i.comments > th.filter(m => m.gid).length) {
+      (devGh_('get', '/issues/' + r.ghNum + '/comments?per_page=100') || []).forEach(cm => {
+        if (known[cm.id]) return;
+        const body = String(cm.body || '');
+        if (body.indexOf('<!-- app -->') >= 0) { const mine = th.find(m => m.me && !m.gid && body.indexOf(String(m.text || '').slice(0, 40)) >= 0); if (mine) { mine.gid = cm.id; changed = true; } return; }
+        th.push({ gid: cm.id, me: false, who: 'Разработчик', text: body.replace(/<!--[\s\S]*?-->/g, '').trim(), at: String(cm.created_at || '').replace('T', ' ').slice(0, 16) });
+        changed = true;
+      });
+    }
+    const labels = (i.labels || []).map(l => l.name);
+    const st = i.state === 'closed' ? (r.status === 'closed' ? 'closed' : 'done') : labels.indexOf('нужен ответ') >= 0 ? 'reply' : labels.indexOf('в работе') >= 0 ? 'work' : 'new';
+    if (changed || st !== r.status) update_('devreq', r.id, { thread: JSON.stringify(th), status: st, updatedAt: now_() });
+  });
+}
+function devList_(user, p) {
+  let err = '';
+  try { devSync_(p && p.force); } catch (e) { err = e.message; }
+  const list = tbl_('devreq').rows.map(devView_).sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+  return { list, kinds: DEV_KIND, statuses: DEV_ST, gh: { on: !!(devToken_() && devRepo_()), repo: devRepo_() }, err };
+}
+function devImg_(user, p) {
+  const f = DriveApp.getFileById(String(p.id));
+  return 'data:' + f.getMimeType() + ';base64,' + Utilities.base64Encode(f.getBlob().getBytes());
+}
+function devSaveImgs_(imgs, num) {
+  return [].concat(imgs || []).slice(0, 6).map((d, i) => {
+    const m = String(d || '').match(/^data:(image\/(png|jpeg|webp));base64,(.+)$/); if (!m) return null;
+    const bytes = Utilities.base64Decode(m[3]); if (bytes.length > 4 * 1024 * 1024) throw new Error('Скриншот больше 4 МБ');
+    const f = devFolder_().createFile(Utilities.newBlob(bytes, m[1], 'запрос-' + num + '-' + (i + 1) + '.' + (m[2] === 'jpeg' ? 'jpg' : m[2])));
+    return { id: f.getId(), b64: m[3], ext: m[2] === 'jpeg' ? 'jpg' : m[2] };
+  }).filter(Boolean);
+}
+function devGhImgs_(saved, num) {
+  return saved.map((x, i) => {
+    try {
+      const r = devGh_('put', '/contents/attachments/corpdance-' + num + '-' + Date.now() + '-' + i + '.' + x.ext, { message: 'Скриншот к запросу №' + num, content: x.b64 });
+      return r && r.content ? r.content.html_url + '?raw=true' : '';
+    } catch (e) { return ''; }
+  }).filter(Boolean);
+}
+function devCreate_(user, p) {
+  const kind = DEV_KIND[p.kind] ? p.kind : 'feature';
+  const title = String(p.title || '').trim().slice(0, 150);
+  const text = String(p.text || '').trim().slice(0, 8000);
+  if (!title) throw new Error('Коротко опишите запрос в заголовке');
+  const num = tbl_('devreq').rows.reduce((m, r) => Math.max(m, +r.num || 0), 0) + 1;
+  const saved = devSaveImgs_(p.images, num);
+  const row = { num, kind, module: String(p.module || '').slice(0, 80), title, text, status: 'new', images: JSON.stringify(saved.map(x => x.id)), thread: '[]', ghNum: '', seen: 0,
+    createdBy: user.name || user.login, createdById: user.id, createdAt: now_(), updatedAt: now_() };
+  const id = insert_('devreq', row);
+  let gh = 0, warn = '';
+  if (devToken_() && devRepo_()) {
+    try {
+      const links = devGhImgs_(saved, num);
+      const K = DEV_KIND[kind];
+      const body = '**Приложение:** Клуб корпоративных бальных танцев (corpdance.ru)\n**Тип:** ' + K[1] + '\n' + (row.module ? '**Раздел:** ' + row.module + '\n' : '') +
+        '**Автор:** ' + row.createdBy + ', запрос №' + num + '\n**Версия приложения:** ' + APP_VER + '\n\n' + text + '\n' + (links.length ? '\n**Скриншоты:**\n' + links.map(l => '![скриншот](' + l + ')').join('\n') + '\n' : '') + '\n<!-- app -->';
+      const r = devGh_('post', '/issues', { title: K[0] + ' ' + title, body, labels: ['corpdance', 'из приложения', K[2]] });
+      gh = r && r.number ? r.number : 0;
+      if (gh) update_('devreq', id, { ghNum: gh });
+    } catch (e) { warn = e.message; }
+  }
+  return { id, num, gh, warn };
+}
+function devReply_(user, p) {
+  const r = must_('devreq', p.id, 'Запрос');
+  const text = String(p.text || '').trim().slice(0, 8000);
+  const saved = devSaveImgs_(p.images, r.num);
+  if (!text && !saved.length) throw new Error('Напишите ответ');
+  const th = parseJson_(r.thread, []) || [];
+  const msg = { me: true, who: user.name || user.login, text, at: now_().replace('T', ' ').slice(0, 16), images: saved.map(x => x.id) };
+  th.push(msg);
+  let st = r.status === 'done' || r.status === 'closed' ? 'new' : r.status === 'reply' ? 'new' : r.status;
+  if (+r.ghNum && devToken_()) {
+    try {
+      const links = devGhImgs_(saved, r.num);
+      const c = devGh_('post', '/issues/' + r.ghNum + '/comments', { body: (user.name || user.login) + ':\n\n' + text + links.map(l => '\n![скриншот](' + l + ')').join('') + '\n<!-- app -->' });
+      if (c && c.id) msg.gid = c.id;
+      if (r.status === 'done' || r.status === 'closed') devGh_('patch', '/issues/' + r.ghNum, { state: 'open' });
+      try { devGh_('delete', '/issues/' + r.ghNum + '/labels/' + encodeURIComponent('нужен ответ')); } catch (e) { /* метки не было */ }
+    } catch (e) { /* ответ сохранён в приложении */ }
+  }
+  update_('devreq', r.id, { thread: JSON.stringify(th), status: st, updatedAt: now_() });
+  return true;
+}
+function devState_(user, p) {
+  const r = must_('devreq', p.id, 'Запрос');
+  const st = p.close ? 'closed' : 'new';
+  if (+r.ghNum && devToken_()) { try { devGh_('patch', '/issues/' + r.ghNum, { state: p.close ? 'closed' : 'open' }); } catch (e) { /* не важно */ } }
+  update_('devreq', r.id, { status: st, updatedAt: now_() });
+  return true;
+}
+function devSeen_(user, p) {
+  const r = must_('devreq', p.id, 'Запрос');
+  const n = (parseJson_(r.thread, []) || []).filter(m => !m.me).length;
+  if (+r.seen !== n) update_('devreq', r.id, { seen: n });
+  return n;
+}
+function devSettings_(user, p) {
+  const pr = devProps_();
+  if (p.repo !== undefined) pr.setProperty('dev_repo', String(p.repo || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, ''));
+  if (p.token) pr.setProperty('dev_token', String(p.token).trim());
+  if (p.clearToken) pr.deleteProperty('dev_token');
+  let ok = '';
+  if (devToken_() && devRepo_()) {
+    const r = devGh_('get', '');
+    if (r && r.private === false) throw new Error('Репозиторий открытый — запросы со скриншотами увидят все. Сделайте его закрытым (Private)');
+    ok = r && r.full_name ? r.full_name : '';
+  }
+  return { on: !!(devToken_() && devRepo_()), repo: devRepo_(), checked: ok };
+}
+/** Сколько ответов разработчика ещё не прочитано — для значка в меню. */
+function devUnread_() {
+  return tbl_('devreq').rows.reduce((n, r) => n + Math.max(0, (parseJson_(r.thread, []) || []).filter(m => !m.me).length - (+r.seen || 0)), 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -1143,9 +1357,22 @@ function festResults_(user, p) {
 // ---------------------------------------------------------------------------
 // Замена тренера
 // ---------------------------------------------------------------------------
+/** Отмеченное занятие (lessons) или событие (events) — передать другому тренеру. */
+function reassignMarked_(id, fromId, t) {
+  const l = find_('lessons', id);
+  if (l && !l.eventId) { if (l.trainerId === t.id) return 0; update_('lessons', l.id, { trainerId: t.id, trainerName: t.name }); return 1; }
+  const e = find_('events', l && l.eventId ? l.eventId : id);
+  if (!e) return 0;
+  let tids = ids_(e.trainerIds);
+  if (tids.indexOf(t.id) >= 0 && (!fromId || tids.indexOf(fromId) < 0)) return 0;
+  tids = (fromId && tids.indexOf(fromId) >= 0 ? tids.map(x => x === fromId ? t.id : x) : tids.length === 1 ? [t.id] : tids.concat([t.id])).filter((x, i, a) => a.indexOf(x) === i);
+  update_('events', e.id, { trainerIds: tids.join(','), trainerNames: tids.map(x => nameOf_('trainers', x)).join(', ') });
+  tbl_('lessons').rows.filter(x => x.eventId === e.id && (x.trainerId === fromId || tids.indexOf(x.trainerId) < 0)).forEach(x => update_('lessons', x.id, { trainerId: t.id, trainerName: t.name }));
+  return 1;
+}
 function substitute_(user, p) {
-  const sl = [].concat(p.slotIds || []).map(id => find_('slots', id)).filter(s => s && s.status === 'open');
-  if (!sl.length) throw new Error('Выберите занятия');
+  const sl = [].concat(p.slotIds || []).map(id => find_('slots', id)).filter(s => s && (s.status === 'open' || (s.status === 'done' && p.mode !== 'cancel')));
+  if (!sl.length && !(p.markedIds || []).length && !p.groups) throw new Error('Выберите занятия');
   const reason = String(p.reason || '').trim();
   const bk = s => tbl_('bookings').rows.filter(b => b.slotId === s.id && bLive_(b));
   if (p.mode === 'cancel') {
@@ -1158,15 +1385,29 @@ function substitute_(user, p) {
     return sl.length;
   }
   const t = must_('trainers', req_(p.toTrainerId, 'Выберите, кто заменит'), 'Тренер');
-  sl.forEach(s => {
+  const fromId = p.fromTrainerId || (sl[0] && sl[0].trainerId) || '';
+  let fixed = 0;
+  // уже проведённые и отмеченные занятия: меняем тренера и в самом занятии / событии
+  sl.filter(s => s.status === 'done').forEach(s => {
+    const was = s.trainerId, wasN = s.trainerName;
+    if (was !== t.id) update_('slots', s.id, { trainerId: t.id, trainerName: t.name, notes: (s.notes ? s.notes + '; ' : '') + 'замена: вместо ' + wasN });
+    if (s.resultId) fixed += reassignMarked_(s.resultId, was, t);
+  });
+  [].concat(p.markedIds || []).forEach(id => { fixed += reassignMarked_(id, fromId, t); });
+  if (p.groups && fromId) tbl_('groups').rows.filter(g => g.active !== false && ids_(g.trainerIds).indexOf(fromId) >= 0).forEach(g => {
+    const tids = ids_(g.trainerIds).map(x => x === fromId ? t.id : x).filter((x, i, a) => a.indexOf(x) === i);
+    update_('groups', g.id, { trainerIds: tids.join(','), trainerNames: tids.map(x => nameOf_('trainers', x)).join(', ') });
+  });
+  sl.filter(s => s.status === 'open').forEach(s => {
     if (s.trainerId === t.id) return;
     const was = s.trainerName;
     update_('slots', s.id, { trainerId: t.id, trainerName: t.name, notes: (s.notes ? s.notes + '; ' : '') + 'замена: вместо ' + was });
     if (p.notify) bk(s).forEach(b => tgNotify_('client', b.clientId, '🔄 Замена тренера: <b>' + tgEsc_(slotTitle_(s)) + '</b> ' + slotWhen_(s) + ' проведёт <b>' + tgEsc_(t.name) + '</b> вместо ' + tgEsc_(was) + (reason ? ' (' + tgEsc_(reason) + ')' : '') + '. Запись сохраняется.',
       { inline_keyboard: [[{ text: '✅ Приду', callback_data: 'ok:' + b.id }, { text: '❌ Отменить запись', callback_data: 'cx:' + b.id }]] }, null, null, false));
   });
-  if (p.notify) tgNotify_('trainer', t.id, '🔄 Вы заменяете коллегу:\n' + sl.map(s => '• ' + slotWhen_(s) + ' — ' + tgEsc_(slotTitle_(s)) + ' (записано ' + bookedCount_(s.id) + ')').join('\n') + (reason ? '\nПричина: ' + tgEsc_(reason) : ''), null, null, null, false);
-  return sl.length;
+  const open = sl.filter(s => s.status === 'open');
+  if (p.notify && open.length) tgNotify_('trainer', t.id, '🔄 Вы заменяете коллегу:\n' + open.map(s => '• ' + slotWhen_(s) + ' — ' + tgEsc_(slotTitle_(s)) + ' (записано ' + bookedCount_(s.id) + ')').join('\n') + (reason ? '\nПричина: ' + tgEsc_(reason) : ''), null, null, null, false);
+  return sl.length + fixed;
 }
 
 // ---------------------------------------------------------------------------
@@ -1843,6 +2084,15 @@ function clubHandlers_() {
     saveGradeCrit: { roles: A, write: true, fn: saveGradeCrit_ },
     presentData: { roles: A, fn: presentData_ },
     auditLog: { roles: ['admin'], fn: auditLog_ },
+    calendar: { roles: ['admin', 'manager', 'trainer'], fn: calendarData_ },
+    devList: { roles: ['admin'], fn: devList_ },
+    devImg: { roles: ['admin'], fn: devImg_ },
+    devCreate: { roles: ['admin'], write: true, fn: devCreate_ },
+    devReply: { roles: ['admin'], write: true, fn: devReply_ },
+    devState: { roles: ['admin'], write: true, fn: devState_ },
+    devSeen: { roles: ['admin'], write: true, fn: devSeen_ },
+    devSettings: { roles: ['admin'], write: true, fn: devSettings_ },
+    markedGet: { roles: ['admin', 'manager', 'trainer'], fn: markedGet_ },
     sendCard: { roles: A, write: true, fn: sendCard_ },
     finance: { roles: A, fn: (u, p) => finance_(p) },
     saveExpense: { roles: A, write: true, fn: saveExpense_ },

@@ -280,6 +280,7 @@ body:has(.modal-bg) .updbar{display:none}
 .pick .pk-i{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--line,rgba(127,127,127,.15));background:none;color:inherit;font:inherit;cursor:pointer;line-height:1.25}
 .pick .pk-i:last-child{border-bottom:0}.pick .pk-i small{display:block;color:var(--muted);font-size:12px}
 .pick .pk-i:hover,.pick .pk-i:focus{background:var(--soft,rgba(127,127,127,.12))}
+.pick .pk-i.on{background:var(--soft,rgba(127,127,127,.18));outline:2px solid var(--navy);outline-offset:-2px}
 .pick .pk-e{padding:9px 12px;color:var(--muted);font-size:13px}
 .tcwrap{position:relative}
 .tcax{position:relative;height:18px;margin-left:0;font-size:11px;color:var(--muted)}
@@ -388,6 +389,47 @@ body:has(.modal-bg) .updbar{display:none}
 .th-lt .ms{border-color:#DAD7E3;background:#fff}
 .th-lt .cl-it.rent{background:rgba(124,92,230,.08)}
 @media (max-width:900px){.brand h1{font-size:28px}.brand .kpi b{font-size:30px}.brand .top .ttl{font-size:18px}.brand #qa{padding:8px 48px;font-size:12.5px;letter-spacing:.04em}.brand .login h1{font-size:32px}}
+/* календарь */
+.cal-ttl{font-size:17px;min-width:150px}
+.cal-ev{position:relative;font-size:12px;line-height:1.25;padding:2px 6px;margin:2px 0;border-radius:6px;background:color-mix(in srgb,var(--c) 26%,var(--card));border-left:4px solid var(--c);color:var(--text);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cal-ev:hover{background:color-mix(in srgb,var(--c) 40%,var(--card))}
+.cal-ev small{display:block;color:var(--muted);font-size:11px;white-space:normal}
+.cal-ev.k-slot{border-left-style:dashed}.cal-ev.k-avail{opacity:.75;border-left-style:dotted}
+.cal-ev.cx{opacity:.5;text-decoration:line-through}
+.cal-m{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.cal-m-h,.cal-m-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-m-h div{padding:6px 8px;font-size:12px;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+.cal-m-d{min-height:112px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;min-width:0}
+.cal-m-d:nth-child(7n){border-right:0}.cal-m-d.out{background:var(--soft);opacity:.65}
+.cal-m-n{display:flex;justify-content:space-between;align-items:center;padding:0 2px 2px}
+.cal-m-n a{font-weight:700;cursor:pointer;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.cal-m-d.td .cal-m-n a{background:var(--navy);color:#fff}
+.cal-more{font-size:12px;color:var(--navy3);cursor:pointer;padding-left:4px}
+.cal-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.cal-tg{min-width:calc(52px + var(--cols) * 110px)}
+.cal-tg-h,.cal-tg-a,.cal-tg-b{display:grid;grid-template-columns:52px repeat(var(--cols),minmax(0,1fr))}
+.cal-tg-h{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line)}
+.cal-dh{text-align:center;padding:6px 2px;cursor:pointer}.cal-dh span{display:block;font-size:12px;color:var(--muted)}.cal-dh b{font-size:20px}
+.cal-dh.td b{background:var(--navy);color:#fff;border-radius:50%;display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center}
+.cal-tg-a{border-bottom:1px solid var(--line)}.cal-tg-a>div{padding:2px;min-width:0}.cal-tg-a>div:first-child{font-size:11px;padding-top:6px}
+.cal-tg-b{padding-top:8px}
+.cal-hrs div{font-size:11px;color:var(--muted);text-align:right;padding-right:6px;transform:translateY(-7px)}
+.cal-col{position:relative;border-left:1px solid var(--line)}
+.cal-slot{position:absolute;left:0;right:0;border-top:1px solid var(--line);cursor:pointer}.cal-slot:hover{background:var(--soft)}
+.cal-ev.tgv{position:absolute;margin:0;white-space:normal;z-index:2}
+.cal-now{position:absolute;left:0;right:0;border-top:2px solid #e5484d;z-index:2}
+.cal-now::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#e5484d}
+.cal-bar .chip .dot{margin-right:4px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.cal-f summary{cursor:pointer;margin-top:8px}@media (min-width:701px){.cal-f summary{display:none}}
+.hw .hcl{cursor:pointer}.hw .hcl:hover{color:var(--navy3)}
+.hw .hcl::after{content:' ›';color:var(--muted);font-weight:400}
+.kpi.click{cursor:pointer}.kpi.click:hover{outline:2px solid var(--navy3);outline-offset:-2px}
+@media (max-width:700px){.cal-m-d{min-height:74px}.cal-m-d .cal-ev{font-size:10px;padding:1px 3px}.cal-m-d .cal-ev b{display:none}.cal-ttl{min-width:0}}
+.dv-shots{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dv-shot{position:relative;width:120px;height:90px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.dv-shot img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}.dv-shot .ibtn{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;width:24px;height:24px;padding:0}
+.dv-th{display:flex;flex-direction:column;gap:8px}
+.dv-msg{max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;align-self:flex-start}
+.dv-msg.me{align-self:flex-end;background:var(--gold2)}.dv-tx{white-space:pre-wrap;margin-top:2px}
 </style>
 </head>
 <body>
@@ -403,7 +445,7 @@ window.onerror = function (m, src, line, col) {
 const LOGO = 'data:image/png;base64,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';
 const CLUB = 'Клуб корпоративных бальных танцев';
 const CLUB_SHORT = 'Клуб танцев'; // в шапке — коротко, чтобы влезало на телефоне
-const APP_VER = '2026-11-12.8';
+const APP_VER = '2026-12-07.1';
 const LOGIN_CODE = String('<?= loginCode ?>').replace(/[^A-Za-z0-9]/g, '');
 const ROLE = {admin:'Администратор', manager:'Менеджер', trainer:'Тренер', client:'Ученик'};
 const TYPE = new Proxy({}, {get: (o, k) => typeInfo(String(k)).name});
@@ -844,6 +886,7 @@ const PAGES = [
   {k:'clients', t:'Мои ученики', i:'users', r:['trainer']},
   {k:'trainers', t:'Тренеры', i:'star', r:['admin','manager']},
   {k:'me', t:'Мои часы', i:'clock', r:['trainer']},
+  {k:'calendar', t:'Календарь', i:'cal', r:['admin','manager','trainer']},
   {k:'schedule', t:'Расписание', i:'cal', r:['admin','manager','trainer']},
   {k:'bookings', t:'Записи', i:'check', r:['admin','manager','trainer']},
   {k:'tcal', t:'Календарь тренеров', i:'clock', r:['admin','manager','trainer']},
@@ -863,6 +906,7 @@ const PAGES = [
   {k:'chat', t:'Чат', i:'chat', r:['admin','manager','trainer']},
   {k:'news', t:'Объявления', i:'bell', r:['client']},
   {k:'users', t:'Пользователи', i:'lock', r:['admin']},
+  {k:'devreq', t:'Доработки', i:'bulb', r:['admin']},
   {k:'settings', t:'Настройки', i:'cog', r:['admin']},
   {sep:1, r:['admin','manager','trainer','client']},
   {k:'help', t:'Инструкции', i:'book', r:['admin','manager','trainer','client']},
@@ -918,6 +962,11 @@ function pushBack(fn, key) {
 /** Перед открытием карточки внутри экрана: запомнить, где был список. */
 function markScroll() { NAV.lastY = window.scrollY; }
 /** Кнопка «←» внутри экрана: тот же шаг, что и «Назад», с возвратом на место в списке. */
+/** Кнопка «←» в карточке: туда, откуда пришли (история переходов), иначе — в общий список. */
+function goBack(...fallback) {
+  if (NAV.hist.length) { const r = NAV.hist.pop(); go._back = true; go(...r); NAV.back = []; return; }
+  go(...(fallback.length ? fallback : [homeOf(role())]));
+}
 function backStep(key, fallback) {
   const i = NAV.back.map(x => x.key).lastIndexOf(key);
   if (i < 0) { if (fallback) fallback(); return; }
@@ -952,7 +1001,7 @@ function render() {
   if (!S.user || !S.D) return renderLogin();
   const r = role();
   const nav = PAGES.filter(p => p.r.includes(r) && (!p.ok || p.ok())).map(p => p.sep ? '<div class="sep"></div>' :
-    `<a data-go="${p.k}" class="${S.route[0] === p.k ? 'on' : ''}">${ic(p.i)}<span>${p.t}</span>${p.k === 'bookings' && bkPendN() ? `<span class="mb">${bkPendN()}</span>` : ''}</a>`).join('');
+    `<a data-go="${p.k}" class="${S.route[0] === p.k ? 'on' : ''}">${ic(p.i)}<span>${p.t}</span>${p.k === 'bookings' && bkPendN() ? `<span class="mb">${bkPendN()}</span>` : ''}${p.k === 'devreq' && S.D.devUnread ? `<span class="mb">${S.D.devUnread}</span>` : ''}</a>`).join('');
   $('#app').innerHTML = `
     <div class="top">
       <button class="burger ${isStaffOrTr() && bkPendN() ? 'dot' : ''}" id="bg">${ic('menu', 22)}</button>
@@ -971,7 +1020,7 @@ function render() {
   $('.scrim').onclick = closeSide;
   $('#rf').onclick = () => reload().then(() => toast('Обновлено')).catch(fail);
   $('#um').onclick = userMenu;
-  $$('[data-go]').forEach(a => a.onclick = () => { S.prev = null; go(a.dataset.go); });
+  $$('[data-go]').forEach(a => a.onclick = () => { S.prev = null; NAV.hist = []; go(...a.dataset.go.split('/')); });
   S.pageSeq = (S.pageSeq || 0) + 1;
   const fn = VIEWS[S.route[0]] || VIEWS[homeOf(r)];
   try { fn(...S.route.slice(1)); } catch (e) { console.error(e); $('#main').innerHTML = `<div class="card">Ошибка отображения: ${esc(e.message)}</div>`; }
@@ -1077,16 +1126,59 @@ function pickList(box) {
   l.innerHTML = hit.length ? hit.map(x => `<button type="button" class="pk-i" data-pv="${esc(x.id)}">${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`).join('') : '<div class="pk-e">Никого не нашлось</div>';
   l.hidden = false;
 }
-document.addEventListener('focusin', e => { const b = e.target.closest && e.target.closest('.pick'); if (b && e.target.classList.contains('pk-q')) { e.target.select(); pickList(b); } });
+document.addEventListener('focusin', e => { const b = e.target.closest && e.target.closest('.pick'); if (b && e.target.classList.contains('pk-q')) { e.target.select(); if (!$('input[type=hidden]', b).value) pickList(b); } });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pick'); if (b && e.target.classList.contains('pk-q') && $('.pk-l', b).hidden) pickList(b); });
 document.addEventListener('input', e => { const b = e.target.closest && e.target.closest('.pick'); if (b && e.target.classList.contains('pk-q')) { $('input[type=hidden]', b).value = ''; pickList(b); } });
+/** Выбрать значение в поле с поиском (мышью, пальцем, Enter или единственным совпадением). */
+function pickSet(b, id, keepFocus) {
+  const x = (PICKS[b.dataset.pk] || []).find(y => y.id === id);
+  $('.pk-q', b).value = x ? x.t : ''; const h = $('input[type=hidden]', b); const was = h.value; h.value = x ? x.id : '';
+  $('.pk-l', b).hidden = true; if (was !== h.value) h.dispatchEvent(new Event('change', {bubbles: true})); if (!keepFocus) $('.pk-q', b).blur();
+}
 document.addEventListener('mousedown', e => {
   const it = e.target.closest && e.target.closest('.pk-i'); if (!it) return;
   e.preventDefault();
-  const b = it.closest('.pick'), x = (PICKS[b.dataset.pk] || []).find(y => y.id === it.dataset.pv);
-  $('.pk-q', b).value = x ? x.t : ''; const h = $('input[type=hidden]', b); h.value = x ? x.id : '';
-  $('.pk-l', b).hidden = true; h.dispatchEvent(new Event('change', {bubbles: true})); $('.pk-q', b).blur();
+  pickSet(it.closest('.pick'), it.dataset.pv);
 });
-document.addEventListener('focusout', e => { const b = e.target.closest && e.target.closest('.pick'); if (b && e.target.classList.contains('pk-q')) setTimeout(() => { const l = $('.pk-l', b); if (l && !b.contains(document.activeElement)) l.hidden = true; }, 150); });
+// клавиатура: ↓ ↑ — по списку, Enter — выбрать подсвеченного (или первого), Esc — закрыть
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.pick'); if (!b || !e.target.classList.contains('pk-q')) return;
+  const l = $('.pk-l', b), its = $$('.pk-i', l);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); if (l.hidden) pickList(b);
+    const its2 = $$('.pk-i', l); if (!its2.length) return;
+    let i = its2.findIndex(x => x.classList.contains('on')); its2.forEach(x => x.classList.remove('on'));
+    i = e.key === 'ArrowDown' ? Math.min(its2.length - 1, i + 1) : Math.max(0, i - 1);
+    its2[i].classList.add('on'); its2[i].scrollIntoView({block: 'nearest'});
+  } else if (e.key === 'Enter') {
+    if (l.hidden || !its.length) return;
+    e.preventDefault(); e.stopPropagation();
+    pickSet(b, (its.find(x => x.classList.contains('on')) || its[0]).dataset.pv);
+    const f = b.closest('.fg, .modal'); if (f) { const nx = [...f.querySelectorAll('input:not([type=hidden]),select,textarea')]; const k = nx.indexOf(e.target); if (nx[k + 1]) nx[k + 1].focus(); }
+  } else if (e.key === 'Escape') { l.hidden = true; }
+}, true);
+document.addEventListener('focusout', e => {
+  const b = e.target.closest && e.target.closest('.pick'); if (!b || !e.target.classList.contains('pk-q')) return;
+  setTimeout(() => {
+    const l = $('.pk-l', b); if (!l || b.contains(document.activeElement)) return;
+    // ввели фамилию и ушли с поля — если подходит ровно один человек, выбираем его сами
+    const h = $('input[type=hidden]', b), its = $$('.pk-i', l);
+    if (!h.value && $('.pk-q', b).value.trim() && its.length === 1) pickSet(b, its[0].dataset.pv, true);
+    l.hidden = true;
+  }, 150);
+});
+/** Ученики для поля с поиском: подпись — компания и тренер. */
+const clPick = (list) => (list || S.D.clients || []).filter(c => c.active !== false).sort((a, b) => a.name.localeCompare(b.name))
+  .map(c => ({id: c.id, t: c.name, s: [c.company, ids(c.trainerIds).map(tName).filter(Boolean).join(', ')].filter(Boolean).join(' · ')}));
+const trPick = () => (S.D.trainers || []).filter(t => t.active).sort((a, b) => a.name.localeCompare(b.name)).map(t => ({id: t.id, t: t.name, s: progs(t.programs || t.spec).slice(0, 3).join(', ')}));
+/** Тренер ученика по умолчанию: с кем было последнее занятие, иначе первый из закреплённых. */
+function clientTrainer(cid) {
+  const last = (S.D.lessons || []).filter(l => l.clientId === cid && !l.eventId).sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')))[0];
+  const cl = S.m.clients[cid];
+  const own = cl ? ids(cl.trainerIds) : [];
+  if (last && S.m.trainers[last.trainerId] && S.m.trainers[last.trainerId].active) return last.trainerId;
+  return own.find(t => S.m.trainers[t] && S.m.trainers[t].active) || '';
+}
 const clOpts = (list, empty) => (empty ? [['', empty]] : []).concat((list || S.D.clients || []).filter(c => c.active !== false).sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, c.name]));
 const today = () => S.D.today;
 
@@ -1391,8 +1483,8 @@ function lessonForm(o) {
   const subOpts = c => [['auto', 'Автоматически (подходящий абонемент)']]
     .concat(activeSubs(c).map(s => [s.id, `${s.title} — осталось ${fh(s.remaining)} ч`])).concat([['', 'Без абонемента']]);
   const bg = modal(o.id ? 'Изменить занятие' : 'Отметить занятие', `<div class="fg">
-    ${fld('Ученик', sel('clientId', clOpts(null, '— выберите —'), cid), 'full')}
-    ${isTr ? '' : fld('Тренер', sel('trainerId', trOpts(false, '— выберите —'), o.trainerId || ''), 'full')}
+    ${fld('Ученик', pickField('clientId', clPick(), cid, 'Начните вводить фамилию'), 'full')}
+    ${isTr ? '' : fld('Тренер <span class="small muted" data-trh></span>', pickField('trainerId', trPick(), o.trainerId || (cid ? clientTrainer(cid) : ''), 'Начните вводить фамилию тренера'), 'full')}
     ${fld('Дата', inp('date', o.date || today(), 'type="date"'))}
     ${fld('Время', inp('time', o.time || '', 'type="time"'))}
     ${fld('Часов', `<div class="chips" style="margin-bottom:6px">${[0.5, 1, 1.5, 2].map(h => `<span class="chip" data-h="${h}">${fh(h)}</span>`).join('')}</div>${inp('hours', o.hours || 1, 'type="number" step="0.25" min="0.25"')}`, 'full')}
@@ -1403,20 +1495,31 @@ function lessonForm(o) {
     {t: 'Отмена'},
     {t: ic('check') + 'Сохранить', cls: 'pri', fn: async m => {
       const v = vals(m); v.id = o.id;
-      await call('saveLesson', v); toast('Занятие отмечено'); await afterSave();
+      if (!v.clientId) throw new Error('Выберите ученика из списка');
+      if (!isTr && !v.trainerId) throw new Error('Выберите тренера из списка');
+      await call('saveLesson', v); toast(o.id ? 'Занятие изменено' : 'Занятие отмечено'); await afterSave();
     }},
   ].filter(Boolean));
   $$('[data-h]', bg).forEach(c => c.onclick = () => { $('[name=hours]', bg).value = c.dataset.h; });
-  const preTr = c => { const ts = $('[name=trainerId]', bg); const cl = S.m.clients[c]; if (ts && !ts.value && cl) ts.value = ids(cl.trainerIds)[0] || ''; };
-  preTr(cid);
-  $('[name=clientId]', bg).onchange = e => { $('[data-subsel]', bg).innerHTML = sel('subId', subOpts(e.target.value), 'auto'); preTr(e.target.value); };
+  // тренер подставляется при каждом выборе ученика (пока тренера не выбрали вручную)
+  let trByHand = !!o.id;
+  const trBox = $('[name=trainerId]', bg) && $('[name=trainerId]', bg).closest('.pick');
+  if (trBox) $('[name=trainerId]', bg).addEventListener('change', () => { if (!trBox._auto) trByHand = true; });
+  const preTr = c => {
+    if (!trBox || trByHand) return;
+    const t = clientTrainer(c);
+    trBox._auto = true; pickSet(trBox, t, true); trBox._auto = false;
+    const h = $('[data-trh]', bg); if (h) h.textContent = t ? '· подставлен по ученику' : '';
+  };
+  $('[name=clientId]', bg).addEventListener('change', e => { $('[data-subsel]', bg).innerHTML = sel('subId', subOpts(e.target.value), 'auto'); preTr(e.target.value); });
+  if (!o.id && !cid) setTimeout(() => { const q = $('.pk-q', bg); if (q) q.focus(); }, 60);
 }
 async function afterSave() { await reload(); }
 
 function subForm(o) {
   o = o || {};
   const bg = modal(o.id ? 'Абонемент' : 'Новый абонемент', `<div class="fg">
-    ${fld('Ученик', sel('clientId', clOpts(null, '— выберите —'), o.clientId || ''), 'full')}
+    ${fld('Ученик', pickField('clientId', clPick(), o.clientId || '', 'Начните вводить фамилию'), 'full')}
     ${fld('Название', inp('title', o.title || '', 'placeholder="Например: 8 занятий"'), 'full')}
     ${fld('Часов', inp('hours', o.hours || 8, 'type="number" step="0.5" min="0.5"'))}
     ${fld('Тренер', sel('trainerId', trOpts(false, 'Любой тренер'), o.trainerId || ''))}
@@ -1432,7 +1535,6 @@ function subForm(o) {
     {t: 'Отмена'},
     {t: 'Сохранить', cls: 'pri', fn: async m => { const v = vals(m); v.id = o.id; await call('saveSub', v); toast('Абонемент сохранён'); await afterSave(); }},
   ].filter(Boolean));
-  if (o.clientId && !o.id) $('[name=clientId]', bg).value = o.clientId;
 }
 
 // ---------- архив вместо удаления: история остаётся, вход закрывается, восстановить можно в любой момент ----------
@@ -1570,7 +1672,11 @@ function eventForm(o) {
     const g = groups.find(x => x.id === gs.value); if (!g) return;
     const cur = vals(bg);
     bg.remove();
-    eventForm(Object.assign({}, o, cur, {groupId: g.id, typeId: g.typeId, type: g.typeId, title: cur.title || g.name, trainerIds: g.trainerIds, clientIds: g.clientIds, deduct: typeInfo(g.typeId).deduct}));
+    // если на этот день в расписании занятию группы назначена замена — подставляем тренера из расписания
+    const d = cur.date || o.date || today();
+    const sub = (S.D.slots || []).find(x => x.date === d && x.status !== 'cancelled' && (x.title || '').trim().toLowerCase() === (g.name || '').trim().toLowerCase() && !ids(g.trainerIds).includes(x.trainerId));
+    eventForm(Object.assign({}, o, cur, {groupId: g.id, typeId: g.typeId, type: g.typeId, title: cur.title || g.name, trainerIds: sub ? sub.trainerId : g.trainerIds, clientIds: g.clientIds, deduct: typeInfo(g.typeId).deduct}));
+    if (sub) toast('Тренер — ' + tName(sub.trainerId) + ': в расписании на этот день замена');
   };
 }
 
@@ -1588,8 +1694,8 @@ const VIEWS = {};
 const HOME_W = [];
 const HOME_KPI = [['hours', 'часов тренеров'], ['sessions', 'занятий и событий'], ['clients', 'учеников занималось'], ['subs', 'новых абонементов'],
   ['income', 'оплачено по абонементам'], ['rent', 'аренда за период'], ['active', 'учеников с абонементом'], ['wait', 'в листах ожидания']];
-const HOME_DEF = {order: ['kpi', 'quick', 'trainers', 'types', 'sched', 'subs', 'renew', 'lost', 'rating', 'fests', 'halls', 'wait', 'bdays', 'money', 'lessons'],
-  hidden: ['quick', 'renew', 'halls', 'wait', 'money'], wide: ['kpi', 'lessons', 'quick'], kpi: ['hours', 'sessions', 'clients', 'subs']};
+const HOME_DEF = {order: ['kpi', 'quick', 'calendar', 'trainers', 'types', 'sched', 'subs', 'renew', 'lost', 'rating', 'fests', 'halls', 'wait', 'bdays', 'money', 'lessons'],
+  hidden: ['quick', 'renew', 'halls', 'wait', 'money'], wide: ['kpi', 'lessons', 'quick', 'calendar'], kpi: ['hours', 'sessions', 'clients', 'subs']};
 function homeLayout() {
   let L = {};
   try { L = JSON.parse((S.D && S.D.homeLayout) || '{}') || {}; } catch (e) { L = {}; }
@@ -1605,7 +1711,7 @@ const hcard = (title, body, extra) => `<h2 style="margin:0 0 10px;display:flex;a
 HOME_W.push({k: 'kpi', t: 'Показатели', html: c => `<div class="kpis" id="hk">${c.L.kpi.map(k => {
   const lb = (HOME_KPI.find(x => x[0] === k) || [k, k])[1];
   const v = c.kpiNow[k];
-  return `<div class="kpi" data-kpi="${k}"><b>${v === undefined ? '…' : v}</b><span>${lb}${k === 'subs' && c.newSubs.length ? ' · ' + money(sum(c.newSubs, s => +s.price || 0)) : ''}</span></div>`; }).join('')}</div>`});
+  return `<div class="kpi click" data-kpi="${k}" title="Подробнее"><b>${v === undefined ? '…' : v}</b><span>${lb}${k === 'subs' && c.newSubs.length ? ' · ' + money(sum(c.newSubs, s => +s.price || 0)) : ''}</span></div>`; }).join('')}</div>`});
 HOME_W.push({k: 'quick', t: 'Быстрые действия', html: () => `<div class="row" style="gap:8px;flex-wrap:wrap">
   <button class="btn pri" data-qa="lesson">${ic('check')}Отметить занятие</button><button class="btn" data-qa="client">${ic('plus')}Ученик</button>
   <button class="btn" data-qa="sub">${ic('plus')}Абонемент</button><button class="btn" data-qa="slot">${ic('cal')}Слот для записи</button>
@@ -1625,11 +1731,16 @@ HOME_W.push({k: 'sched', t: 'Расписание и аренда', html: c => {
   const body = slots.length + rent.length ? slots.map(s => {
       const bk = D.bookings.filter(b => b.slotId === s.id && ['booked', 'pending', 'attended', 'missed'].includes(b.status)).length;
       const wt = D.bookings.filter(b => b.slotId === s.id && b.status === 'wait').length;
-      return {k: s.date + (s.time || ''), h: `<div class="slot sub"><div class="tm">${dt(s.date)}${esc(s.time)}</div><div class="grow"><b>${esc(s.title)}</b><div class="small muted">${[esc(tName(s.trainerId)), s.hall ? esc(s.hall) : '', 'записано ' + bk + '/' + s.capacity, wt ? 'ожидают ' + wt : '', s.status === 'done' ? 'проведено' : ''].filter(Boolean).join(' · ')}</div></div></div>`};
+      return {k: s.date + (s.time || ''), h: `<div class="slot sub click" data-hsl="${s.id}"><div class="tm">${dt(s.date)}${esc(s.time)}</div><div class="grow"><b>${esc(s.title)}</b><div class="small muted">${[esc(tName(s.trainerId)), s.hall ? esc(s.hall) : '', 'записано ' + bk + '/' + s.capacity, wt ? 'ожидают ' + wt : '', s.status === 'done' ? 'проведено' : ''].filter(Boolean).join(' · ')}</div></div></div>`};
     }).concat(rent.map(r => ({k: (r.date < from ? from : r.date) + (r.time || ''), h: `<div class="slot sub"><div class="tm">${dt(r.date)}${esc(r.time || '—')}</div><div class="grow"><b>Аренда: ${esc(r.renter)}</b><div class="small muted">${[esc(r.hall || ''), r.unit === 'day' ? esc(rentWhen(r)) : fh(r.hours) + ' ч', money(r.amount), r.paid ? '' : 'не оплачено'].filter(Boolean).join(' · ')}</div></div>${rentBtns(r.id)}</div>`})))
     .sort((x, y) => x.k.localeCompare(y.k)).map(x => x.h).join('') : empty('В расписании на этот период ничего нет');
   return hcard('Расписание и аренда', body);
-}, after: () => wireRentBtns($('#main'))});
+}, after: () => {
+  wireRentBtns($('#main'));
+  $$('[data-hsl]').forEach(e => e.onclick = () => { const s = S.m.slots[e.dataset.hsl]; if (!s) return;
+    const bk = S.D.bookings.filter(b => b.slotId === s.id && ['booked', 'pending', 'attended'].includes(b.status)).length;
+    calOpen({k: 'slot', id: s.id, date: s.date, time: s.time, hours: s.hours, type: s.type, title: s.title, trainerIds: [s.trainerId], trainers: tName(s.trainerId), hall: s.hall, status: s.status, booked: bk, capacity: s.capacity, notes: s.notes}); });
+}});
 HOME_W.push({k: 'subs', t: 'Абонементы: заканчиваются', html: c => {
   const {D} = c;
   const attention = D.subs.filter(s => (s.status || 'active') === 'active' && ['low', 'ended', 'expired'].includes(s.state)).sort((a, b) => a.remaining - b.remaining);
@@ -1643,7 +1754,7 @@ HOME_W.push({k: 'wait', t: 'Листы ожидания', html: c => {
   const wt = D.bookings.filter(b => b.status === 'wait' && S.m.slots[b.slotId] && S.m.slots[b.slotId].date >= t && S.m.slots[b.slotId].status === 'open');
   const by = {}; wt.forEach(b => { (by[b.slotId] = by[b.slotId] || []).push(b); });
   const ks = Object.keys(by).sort((a, b) => (S.m.slots[a].date + S.m.slots[a].time).localeCompare(S.m.slots[b].date + S.m.slots[b].time));
-  return hcard('Листы ожидания', ks.length ? ks.map(id => { const s = S.m.slots[id]; return `<div class="slot sub"><div class="tm"><div class="small muted">${fd(s.date).slice(0, 5)}</div>${esc(s.time)}</div><div class="grow"><b>${esc(s.title)}</b><div class="small muted">${esc(tName(s.trainerId))} · мест ${s.capacity} · ожидают: ${by[id].map(b => esc(b.clientName)).join(', ')}</div></div></div>`; }).join('')
+  return hcard('Листы ожидания', ks.length ? ks.map(id => { const s = S.m.slots[id]; return `<div class="slot sub click" data-go="bookings"><div class="tm"><div class="small muted">${fd(s.date).slice(0, 5)}</div>${esc(s.time)}</div><div class="grow"><b>${esc(s.title)}</b><div class="small muted">${esc(tName(s.trainerId))} · мест ${s.capacity} · ожидают: ${by[id].map(b => esc(b.clientName)).join(', ')}</div></div></div>`; }).join('')
     + '<div class="small muted" style="margin-top:8px">Увеличьте число мест в слоте или добавьте ещё одно занятие — ожидающие будут рады.</div>' : empty('Никто не ждёт места'));
 }});
 HOME_W.push({k: 'bdays', t: 'Дни рождения', html: c => {
@@ -1657,6 +1768,29 @@ HOME_W.push({k: 'bdays', t: 'Дни рождения', html: c => {
   });
   return hcard('Дни рождения', list.length ? list.map(o => `<div class="row sub ${o.k === 'client' ? 'click' : ''}" ${o.k === 'client' ? `data-c="${o.x.id}"` : ''}><div class="avatar ${o.k === 'client' ? 'c' : ''} sm" data-av="${o.k}:${o.x.id}">${initials(o.x.name)}</div><div class="grow"><b>${esc(o.x.name)}</b><div class="small muted">${o.k === 'client' ? 'ученик' : 'тренер'} · ${fd(o.d).slice(0, 5)}${bdHasYear(o.x.birthDate) ? ' · исполнится ' + (+o.d.slice(0, 4) - +o.x.birthDate.slice(0, 4)) : ''}</div></div><span class="badge ${o.i === 0 ? 'gold' : ''}">${o.i === 0 ? '🎂 сегодня' : o.i === 1 ? 'завтра' : 'через ' + o.i + ' дн.'}</span></div>`).join('') : empty('В ближайшие две недели дней рождения нет'));
 }});
+HOME_W.push({k: 'calendar', t: 'Календарь', html: c => hcard('Календарь <span class="small muted">· ' + esc(c.label) + '</span>', '<div id="hcal"><div class="empty small">Загрузка…</div></div>',
+  `<button class="btn sm" data-qcal="1">${ic('cal')}Открыть</button>`),
+  after: c => {
+    const days = []; for (let d = c.from; d <= c.to && days.length < 31; d = addDays(d, 1)) days.push(d);
+    const my = S.pageSeq;
+    swr('calendar', {from: c.from, to: days[days.length - 1]}, r => {
+      if (S.pageSeq !== my || !$('#hcal')) return;
+      const items = (r.items || []).filter(it => it.k !== 'avail');
+      const by = {}; items.forEach((it, i) => { (by[it.date] = by[it.date] || []).push({it, i}); });
+      const ds = days.filter(d => by[d]);
+      $('#hcal').innerHTML = ds.length ? ds.map(d => `${c.from !== c.to ? `<div class="small muted" style="margin:8px 0 2px"><b>${wd(d)}, ${fd(d).slice(0, 5)}</b>${d === today() ? ' · сегодня' : ''}</div>` : ''}
+        ${by[d].map(x => `<div class="slot sub click" data-hci="${x.i}" style="border-left:3px solid ${esc(calColor(x.it))};padding-left:8px"><div class="tm">${esc(x.it.time || '—')}</div><div class="grow"><b>${esc(x.it.title)}</b><div class="small muted">${esc(CAL_K[x.it.k][0])}${calLine(x.it) ? ' · ' + esc(calLine(x.it)) : ''}</div></div></div>`).join('')}`).join('')
+        : empty('В этот период ничего не запланировано');
+      $$('#hcal [data-hci]').forEach(e => e.onclick = () => calOpen(items[+e.dataset.hci]));
+    }, e => { if ($('#hcal')) $('#hcal').innerHTML = `<div class="small" style="color:var(--bad)">${esc(e.message)}</div>`; });
+    $$('[data-qcal]').forEach(b => b.onclick = ev => { ev.stopPropagation(); homeCal(c); });
+  }});
+/** Открыть «Календарь» на том же периоде, что выбран на Главной. */
+function homeCal(c) {
+  const v = c.ui.mode === 'day' ? 'day' : c.ui.mode === 'week' ? 'week' : c.ui.mode === 'month' ? 'month' : 'list';
+  S.ui.cal = Object.assign(S.ui.cal || {layers: {avail: false}, tr: '', hall: ''}, {view: v, anchor: c.from});
+  go('calendar');
+}
 HOME_W.push({k: 'lessons', t: 'Занятия за период', html: () => `<div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Занятия за период</h2><button class="btn sm" id="hprn">${ic('print')}Печать</button></div>
   <div class="tw" id="hl"><div class="empty small">Загрузка…</div></div>`, bare: true});
 
@@ -1748,6 +1882,24 @@ VIEWS.home = () => {
   $('#qa').onclick = () => lessonForm({date: ui.mode === 'day' ? from : undefined});
   $('#hset').onclick = homeSetup;
   shown.forEach(w => { if (w.after) { try { w.after(ctx); } catch (e) { reportError(e, 'home:' + w.k); } } });
+  // всё на Главной нажимается: заголовок блока — раздел с подробностями за тот же период
+  const rp = () => { S.ui.rp = {from, to, preset: 'c'}; };
+  const LINK = {
+    calendar: () => homeCal(ctx), sched: () => homeCal(ctx), lessons: () => { S.ui.cal = Object.assign(S.ui.cal || {layers: {avail: false}, tr: '', hall: ''}, {view: 'list', anchor: from}); go('calendar'); },
+    trainers: () => { rp(); go('reports', 'sum'); }, types: () => { rp(); go('reports', 'pivot'); },
+    subs: () => { S.ui.cl = Object.assign(S.ui.cl || {q: ''}, {f: 'low'}); go('clients'); }, wait: () => { S.ui.bkm = {t: 'wait'}; go('bookings'); },
+    bdays: () => go('clients'), renew: () => go('tools', 'renew'), lost: () => go('tools', 'lost'), rating: () => go('tools', 'rate'), fests: () => go('fests'),
+    money: () => go('tools', 'money'), halls: () => go('halls'),
+  };
+  const KPI = {hours: LINK.trainers, sessions: LINK.lessons, clients: () => { rp(); go('reports', 'pair'); }, subs: () => go('reports', 'subs'), income: () => go('reports', 'subs'),
+    rent: () => go('rent'), active: () => { S.ui.cl = Object.assign(S.ui.cl || {q: ''}, {f: 'all'}); go('clients'); }, wait: LINK.wait};
+  shown.forEach(w => {
+    const box = $(`#hbody [data-w="${w.k}"]`); if (!box || !LINK[w.k]) return;
+    const h = box.querySelector('h2'); if (!h) return;
+    const t = h.querySelector('.grow') || h; t.classList.add('hcl'); t.title = 'Открыть подробно';
+    t.onclick = e => { e.stopPropagation(); LINK[w.k](); };
+  });
+  $$('#hbody [data-kpi]').forEach(e => e.onclick = () => { const f = KPI[e.dataset.kpi]; if (f) f(); });
   $$('[data-m]').forEach(c => c.onclick = () => { ui.mode = c.dataset.m; if (ui.mode === 'custom') { ui.from = from; ui.to = to; } VIEWS.home(); });
   $('#hprev').onclick = () => shift(-1);
   $('#hnext').onclick = () => shift(1);
@@ -1805,13 +1957,313 @@ VIEWS.home = () => {
         .sort((a, b) => b.date.localeCompare(a.date));
       const totalRows = rows.length; rows.length = Math.min(rows.length, 300);
       $('#hl').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Дата</th><th>Вид</th><th>Тренер</th><th>Ученик / событие</th><th class="n">Часов</th></tr></thead><tbody>
-        ${rows.map(x => `<tr class="${x.cl ? 'click' : ''}" ${x.cl ? `data-c="${x.cl}"` : ''}><td class="nowrap">${fd(x.date)} <span class="muted small">${wd(x.date)}</span></td><td>${typeBadge(x.type)}</td>
+        ${rows.map(x => `<tr class="click" data-mk="${esc(x.ev || x.id || '')}" ${x.cl ? `data-cl2="${x.cl}"` : ''} title="Открыть занятие"><td class="nowrap">${fd(x.date)} <span class="muted small">${wd(x.date)}</span></td><td>${typeBadge(x.type)}</td>
           <td>${x.ev ? esc((evT[x.ev] || {}).trainerNames || tName(x.tr)) : esc(tName(x.tr))}</td>
           <td>${x.ev ? esc((evT[x.ev] || {}).title || x.title || '') + (evT[x.ev] && evT[x.ev].clientIds ? ` <span class="small muted">· ${ids(evT[x.ev].clientIds).length} уч.</span>` : '') : esc(cName(x.cl))}</td><td class="n">${fh(x.th)}</td></tr>`).join('')}
         </tbody></table>${totalRows > rows.length ? `<div class="small muted" style="padding:8px">Показаны последние 300 из ${totalRows} — выберите период короче или откройте «Отчёты»</div>` : ''}` : empty('За этот период занятий нет');
-      $$('#hl [data-c]').forEach(e => e.onclick = () => { S.prev = ['home']; go('client', e.dataset.c); });
+      $$('#hl [data-mk]').forEach(e => e.onclick = () => { if (e.dataset.mk) editMarked(e.dataset.mk); else if (e.dataset.cl2) go('client', e.dataset.cl2); });
     }
   }, e => { if ($('#hl')) $('#hl').innerHTML = `<div class="empty" style="color:var(--bad)">${esc(e.message)}</div>`; });
+};
+
+// ---------- «Календарь»: всё, что происходит в клубе — как в Google Календаре ----------
+// Виды: месяц, неделя, рабочая неделя, день, список. Слои: расписание, отмеченные занятия, группы и события,
+// мероприятия клуба, аренда, свободное время тренеров. Нажатие на событие — подробности и действия.
+const CAL_K = {
+  slot: ['Расписание (запись)', '#4C6FFF'], lesson: ['Индивидуальные (отмечены)', '#1FA46A'], event: ['Группы и события', '#E0782F'],
+  fest: ['Мероприятия клуба', '#D4A017'], plan: ['Репетиции', '#A66CE0'], rent: ['Аренда', '#7A8291'], avail: ['Свободное время тренеров', '#22AFC0'],
+};
+const CAL_V = [['month', 'Месяц'], ['week', 'Неделя'], ['work', 'Раб. неделя'], ['day', 'День'], ['list', 'Список']];
+const calWk = d => addDays(d, -((new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7));
+function calRange(ui) {
+  const a = ui.anchor;
+  if (ui.view === 'day') return [a, a];
+  if (ui.view === 'week' || ui.view === 'list') return [calWk(a), addDays(calWk(a), 6)];
+  if (ui.view === 'work') return [calWk(a), addDays(calWk(a), 4)];
+  const ms = monthStart(a), me = monthEnd(a);
+  return [calWk(ms), addDays(calWk(me), 6)];
+}
+function calShift(ui, dir) {
+  const a = ui.anchor;
+  ui.anchor = ui.view === 'day' ? addDays(a, dir) : ui.view === 'month' ? monthStart(a, dir) : addDays(a, 7 * dir);
+}
+function calTitle(ui, from, to) {
+  if (ui.view === 'day') return `${wd(from)}, ${fd(from)}`;
+  if (ui.view === 'month') return monthName(ui.anchor).replace(/^./, c => c.toUpperCase());
+  return `${fd(from).slice(0, 5)} — ${fd(to)}`;
+}
+const calColor = it => CAL_K[it.k][1];
+const calEnd = it => { const m = /^(\d{1,2}):(\d{2})/.exec(it.time || ''); if (!m) return ''; const e = +m[1] * 60 + +m[2] + Math.round((it.hours || 1) * 60); return String(Math.floor(e / 60) % 24).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'); };
+function calLine(it) {
+  if (it.k === 'lesson') return [it.trainers, it.sub].filter(Boolean).join(' · ');
+  if (it.k === 'event') return [typeInfo(it.type).name, it.trainers, (it.clientIds || []).length + ' уч.', it.hall].filter(Boolean).join(' · ');
+  if (it.k === 'slot') return [it.trainers, it.hall, it.status === 'cancelled' ? 'отменено' : 'записано ' + it.booked + '/' + it.capacity].filter(Boolean).join(' · ');
+  if (it.k === 'fest') return [it.kind, it.hall, it.n ? it.n + ' участн.' : ''].filter(Boolean).join(' · ');
+  if (it.k === 'rent') return [it.hall, it.paid ? '' : 'не оплачено'].filter(Boolean).join(' · ');
+  if (it.k === 'avail') return it.hall || '';
+  return '';
+}
+function calFilter(items, ui) {
+  return items.filter(it => ui.layers[it.k] !== false && (!ui.tr || (it.trainerIds || []).includes(ui.tr)) && (!ui.hall || (it.hall || '') === ui.hall));
+}
+/** Одна «плашка» события. */
+const calChip = (it, i, full) => `<div class="cal-ev k-${it.k} ${it.status === 'cancelled' ? 'cx' : ''}" data-ci="${i}" style="--c:${esc(calColor(it))}" title="${esc((it.time ? it.time + ' ' : '') + it.title)}">${it.time ? `<b>${esc(it.time)}</b> ` : ''}${esc(it.title)}${full ? `<small>${esc(calLine(it))}</small>` : ''}</div>`;
+
+/** Раскладка пересекающихся событий по колонкам внутри дня. */
+function calLayout(list) {
+  const mm = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const ev = list.map(x => ({x, a: mm(x.it.time), b: mm(x.it.time) + Math.max(30, Math.round((x.it.hours || 1) * 60))})).sort((p, q) => p.a - q.a || q.b - p.b);
+  const groups = []; let cur = [], end = -1;
+  ev.forEach(e => { if (e.a >= end && cur.length) { groups.push(cur); cur = []; } cur.push(e); end = Math.max(end, e.b); });
+  if (cur.length) groups.push(cur);
+  groups.forEach(g => { const cols = []; g.forEach(e => { let c = cols.findIndex(z => z <= e.a); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = e.b; e.col = c; }); g.forEach(e => { e.n = cols.length; }); });
+  return ev;
+}
+function calTimeGrid(days, items) {
+  const H0 = 8, H1 = 23, PX = 44;
+  const allDay = d => items.map((it, i) => ({it, i})).filter(x => x.it.date === d && (!/^\d/.test(x.it.time || '') || x.it.allDay));
+  const timed = d => items.map((it, i) => ({it, i})).filter(x => x.it.date === d && /^\d/.test(x.it.time || '') && !x.it.allDay);
+  const nowM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
+  const hasTop = days.some(d => allDay(d).length);
+  return `<div class="cal-tg" style="--cols:${days.length}">
+    <div class="cal-tg-h"><div></div>${days.map(d => `<div class="cal-dh ${d === today() ? 'td' : ''}" data-cd="${d}"><span>${wd(d)}</span><b>${+d.slice(8)}</b></div>`).join('')}</div>
+    ${hasTop ? `<div class="cal-tg-a"><div class="small muted">весь день</div>${days.map(d => `<div>${allDay(d).map(x => calChip(x.it, x.i)).join('')}</div>`).join('')}</div>` : ''}
+    <div class="cal-tg-b"><div class="cal-hrs">${Array.from({length: H1 - H0}, (_, i) => `<div style="height:${PX}px">${String(H0 + i).padStart(2, '0')}:00</div>`).join('')}</div>
+      ${days.map(d => `<div class="cal-col" data-cd="${d}" style="height:${(H1 - H0) * PX}px">${Array.from({length: H1 - H0}, (_, i) => `<div class="cal-slot" data-ct="${d}|${String(H0 + i).padStart(2, '0')}:00" style="top:${i * PX}px;height:${PX}px"></div>`).join('')}
+        ${d === today() && nowM >= H0 * 60 && nowM < H1 * 60 ? `<div class="cal-now" style="top:${(nowM - H0 * 60) / 60 * PX}px"></div>` : ''}
+        ${calLayout(timed(d)).map(e => { const top = Math.max(0, (e.a - H0 * 60) / 60 * PX), h = Math.max(20, (e.b - e.a) / 60 * PX - 2);
+          return `<div class="cal-ev k-${e.x.it.k} tgv ${e.x.it.status === 'cancelled' ? 'cx' : ''}" data-ci="${e.x.i}" style="--c:${esc(calColor(e.x.it))};top:${top}px;height:${h}px;left:calc(${e.col / e.n * 100}% + 1px);width:calc(${100 / e.n}% - 3px)"><b>${esc(e.x.it.time)}${calEnd(e.x.it) ? '–' + calEnd(e.x.it) : ''}</b> ${esc(e.x.it.title)}${h > 40 ? `<small>${esc(calLine(e.x.it))}</small>` : ''}</div>`; }).join('')}
+      </div>`).join('')}</div></div>`;
+}
+function calMonth(ui, from, items) {
+  const days = []; for (let d = from; days.length < 42; d = addDays(d, 1)) days.push(d);
+  const weeks = []; for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+  const mon = ui.anchor.slice(0, 7);
+  while (weeks.length > 4 && weeks[weeks.length - 1][0].slice(0, 7) !== mon) weeks.pop();
+  const by = {}; items.forEach((it, i) => { (by[it.date] = by[it.date] || []).push({it, i}); });
+  return `<div class="cal-m"><div class="cal-m-h">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(x => `<div>${x}</div>`).join('')}</div>
+    ${weeks.map(w => `<div class="cal-m-w">${w.map(d => { const L = by[d] || [];
+      return `<div class="cal-m-d ${d.slice(0, 7) !== mon ? 'out' : ''} ${d === today() ? 'td' : ''}" data-cdm="${d}"><div class="cal-m-n"><a data-cd="${d}">${+d.slice(8)}</a>${L.length ? `<span class="small muted">${L.length}</span>` : ''}</div>
+        ${L.slice(0, 4).map(x => calChip(x.it, x.i)).join('')}${L.length > 4 ? `<a class="cal-more" data-cd="${d}">ещё ${L.length - 4}</a>` : ''}</div>`; }).join('')}</div>`).join('')}</div>`;
+}
+function calList(days, items) {
+  const by = {}; items.forEach((it, i) => { (by[it.date] = by[it.date] || []).push({it, i}); });
+  const shown = days.filter(d => by[d]);
+  return shown.length ? shown.map(d => `<div class="day"><h3><a data-cd="${d}" style="cursor:pointer">${wd(d)}, ${fd(d)}</a>${d === today() ? ' · сегодня' : ''} <span class="small muted">· ${by[d].length}</span></h3><div class="stack">
+    ${by[d].map(x => `<div class="card tight slot click cal-li" data-ci="${x.i}" style="border-left:4px solid ${esc(calColor(x.it))}"><div class="tm">${esc(x.it.time || '—')}${calEnd(x.it) ? `<div class="small muted">${calEnd(x.it)}</div>` : ''}</div><div class="grow"><b>${esc(x.it.title)}</b>
+      <div class="small muted">${esc(CAL_K[x.it.k][0])}${calLine(x.it) ? ' · ' + esc(calLine(x.it)) : ''}</div></div></div>`).join('')}</div></div>`).join('') : `<div class="card">${empty('В этот период ничего не запланировано')}</div>`;
+}
+/** Подробности события и действия с ним. */
+async function calOpen(it, after) {
+  const staff = isStaff(), isTr = role() === 'trainer';
+  const when = `${wd(it.date)}, ${fd(it.date)}${it.time ? ' · ' + it.time + (calEnd(it) ? '–' + calEnd(it) : '') : ''}`;
+  const ppl = (it.clientIds || []).map(c => `<a class="lnk" data-cc="${c}">${esc(cName(c))}</a>`).join(', ');
+  const trs = (it.trainerIds || []).map(t => staff ? `<a class="lnk" data-ct2="${t}">${esc(tName(t))}</a>` : esc(tName(t))).join(', ');
+  const btn = [];
+  const closeAll = () => $$('.modal-bg').forEach(m => m.remove());
+  const later = fn => () => { setTimeout(fn, 30); };
+  if (it.k === 'lesson' || it.k === 'event') btn.push({t: ic('edit') + 'Изменить', cls: 'pri', fn: later(() => editMarked(it.id))});
+  if (it.k === 'slot' && it.status === 'open') {
+    btn.push({t: ic('edit') + 'Изменить', fn: later(() => slotForm(S.m.slots[it.id] || it))});
+    if (it.date <= today()) btn.push({t: ic('check') + 'Отметить', cls: 'pri', fn: later(() => S.m.slots[it.id] ? completeSlotForm(S.m.slots[it.id]) : toast('Обновите данные', true))});
+    btn.push({t: 'Записи', fn: later(() => { S.ui.sc = {from: calWk(it.date), tr: ''}; go('schedule'); })});
+  }
+  if (it.k === 'fest' || it.k === 'plan') btn.push({t: 'Открыть мероприятие', cls: 'pri', fn: later(() => { S.ui.clf = it.festId || it.id; go('fests'); })});
+  if (it.k === 'rent' && staff) btn.push({t: ic('edit') + 'Изменить', cls: 'pri', fn: later(() => { const r = (S.D.rent || []).find(x => x.id === it.id); if (r) rentForm(r); })});
+  if (it.k === 'avail') btn.push({t: 'Календарь тренеров', fn: later(() => go('tcal'))});
+  btn.push({t: 'Закрыть'});
+  const bg = modal(esc(it.title), `<div class="stack">
+    <div class="row" style="gap:8px"><span class="dot" style="background:${esc(calColor(it))};width:12px;height:12px"></span><b>${esc(CAL_K[it.k][0])}</b>${it.k === 'lesson' || it.k === 'event' ? ' ' + typeBadge(it.type) : ''}${it.status === 'cancelled' ? '<span class="badge bad">отменено</span>' : it.status === 'done' ? '<span class="badge ok">проведено</span>' : ''}</div>
+    <div>🕒 ${esc(when)}${it.hours && !it.allDay ? ` · ${fh(it.hours)} ч` : ''}</div>
+    ${trs ? `<div>Тренер: ${trs}</div>` : ''}${it.hall ? `<div>Зал / место: ${esc(it.hall)}</div>` : ''}
+    ${ppl ? `<div>${it.k === 'lesson' ? 'Ученик' : 'Участники'}: ${ppl}</div>` : ''}
+    ${it.k === 'slot' ? `<div>Записано: ${it.booked}/${it.capacity}</div>` : ''}${it.k === 'fest' ? `<div>Участников: ${it.n}${it.capacity ? ' из ' + it.capacity : ''}</div>` : ''}
+    ${it.sub ? `<div class="small muted">${esc(it.sub)}</div>` : ''}${it.notes ? `<div class="small muted">${esc(it.notes)}</div>` : ''}</div>`, btn);
+  $$('[data-cc]', bg).forEach(a => a.onclick = () => { closeAll(); go('client', a.dataset.cc); });
+  $$('[data-ct2]', bg).forEach(a => a.onclick = () => { closeAll(); S.ui.tr = null; go('trainer', a.dataset.ct2); });
+}
+/** Нажали на пустое время — что создать. */
+function calCreate(d, t) {
+  const isTr = role() === 'trainer';
+  const bg = modal(`${wd(d)}, ${fd(d)}${t ? ' · ' + t : ''}`, `<div class="stack">
+    <button class="btn pri" data-cn="lesson">${ic('check')}Отметить индивидуальное занятие</button>
+    <button class="btn" data-cn="event">${ic('group')}Групповое занятие или событие</button>
+    <button class="btn" data-cn="slot">${ic('cal')}Слот для записи в расписание</button>
+    ${isTr ? `<button class="btn" data-cn="avail">${ic('clock')}Моё свободное время</button>` : `<button class="btn" data-cn="rent">${ic('key')}Аренда</button>`}</div>`, [{t: 'Отмена'}]);
+  const A = {lesson: () => lessonForm({date: d, time: t}), event: () => eventForm({date: d, time: t}), slot: () => slotForm({date: d, time: t}), rent: () => rentForm({date: d, time: t}),
+    avail: () => (typeof availForm === 'function' ? availForm({date: d, from: t}) : go('tcal'))};
+  $$('[data-cn]', bg).forEach(b => b.onclick = () => { bg.remove(); A[b.dataset.cn](); });
+}
+/** Открыть отмеченное занятие (индивидуальное или группу/событие) для правки. */
+async function editMarked(id) {
+  const l = (S.D.lessons || []).find(x => x.id === id && !x.eventId);
+  if (l) return canEditLesson(l) ? lessonForm(l) : toast('Это занятие изменить нельзя — прошло больше ' + (+S.D.settings.trainerEditDays || 7) + ' дн.', true);
+  let e = (S.D.events || []).find(x => x.id === id);
+  if (!e) {
+    const lg = (S.D.lessons || []).find(x => x.id === id && x.eventId);
+    if (lg) e = (S.D.events || []).find(x => x.id === lg.eventId);
+  }
+  if (e) return eventForm(e);
+  try { const r = await call('markedGet', {id}); r.k === 'lesson' ? lessonForm(r.row) : eventForm(r.row); } catch (er) { fail(er); }
+}
+VIEWS.calendar = () => {
+  const ui = S.ui.cal || (S.ui.cal = {view: innerWidth < 700 ? 'list' : 'week', anchor: today(), tr: role() === 'trainer' ? '' : '', hall: '', layers: {avail: false}});
+  const [from, to] = calRange(ui);
+  const days = []; for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+  const staff = isStaff();
+  const halls = [...new Set(((S.D.slots || []).map(s => s.hall)).concat((S.D.rent || []).map(r => r.hall)).filter(Boolean))].sort();
+  $('#main').innerHTML = `<div class="head"><h1>Календарь</h1><button class="btn pri" id="cqa">${ic('plus')}<span class="hide-sm">Добавить</span></button></div>
+    <div class="card cal-bar">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn sm" id="ctd">Сегодня</button>
+        <button class="btn sm" id="cpv" title="Назад">${ic('back')}</button><button class="btn sm" id="cnx" title="Вперёд" style="transform:scaleX(-1)">${ic('back')}</button>
+        <b class="cal-ttl">${esc(calTitle(ui, ui.view === 'month' ? ui.anchor : from, to))}</b>
+        <input type="date" class="inp" id="cdt" value="${ui.anchor}" style="width:auto">
+        <span class="spacer"></span>
+        <div class="chips">${CAL_V.map(v => `<span class="chip ${ui.view === v[0] ? 'on' : ''}" data-cv="${v[0]}">${v[1]}</span>`).join('')}</div>
+      </div>
+      <details class="cal-f" ${innerWidth < 700 && !ui.fopen ? '' : 'open'}><summary class="small muted">Фильтры: тренер, зал, что показывать${ui.tr || ui.hall ? ' · выбраны' : ''}</summary>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+        ${staff ? sel('ctr', trOpts(false, 'Все тренеры'), ui.tr, 'id="ctr" style="width:auto"') : ''}
+        ${halls.length ? sel('chl', [['', 'Все залы']].concat(halls.map(h => [h, h])), ui.hall, 'id="chl" style="width:auto"') : ''}
+        <div class="chips">${Object.keys(CAL_K).filter(k => staff || k !== 'rent').map(k => `<label class="chip ${ui.layers[k] !== false ? 'on' : ''}" data-cl="${k}"><span class="dot" style="background:${CAL_K[k][1]}"></span>${CAL_K[k][0]}</label>`).join('')}</div>
+      </div></details>
+    </div>
+    <div id="cbody" class="sect">${empty('Загрузка…')}</div>`;
+  const re = () => VIEWS.calendar();
+  $('#ctd').onclick = () => { ui.anchor = today(); re(); };
+  $('#cpv').onclick = () => { calShift(ui, -1); re(); };
+  $('#cnx').onclick = () => { calShift(ui, 1); re(); };
+  $('#cdt').onchange = e => { if (e.target.value) { ui.anchor = e.target.value; re(); } };
+  $$('[data-cv]').forEach(c => c.onclick = () => { ui.view = c.dataset.cv; re(); });
+  $$('[data-cl]').forEach(c => c.onclick = () => { const k = c.dataset.cl; ui.layers[k] = ui.layers[k] === false; ui.fopen = true; re(); });
+  $('.cal-f').addEventListener('toggle', e => { ui.fopen = e.target.open; });
+  if ($('#ctr')) $('#ctr').onchange = e => { ui.tr = e.target.value; re(); };
+  if ($('#chl')) $('#chl').onchange = e => { ui.hall = e.target.value; re(); };
+  $('#cqa').onclick = () => calCreate(ui.view === 'day' ? ui.anchor : (today() >= from && today() <= to ? today() : from), '');
+  const my = S.pageSeq;
+  swr('calendar', {from, to}, r => {
+    if (S.pageSeq !== my || !$('#cbody')) return;
+    const items = calFilter(r.items || [], ui);
+    $('#cbody').innerHTML = ui.view === 'month' ? calMonth(ui, from, items) : ui.view === 'list' ? calList(days, items) : `<div class="cal-scroll">${calTimeGrid(days, items)}</div>`;
+    $$('#cbody [data-ci]').forEach(e => e.onclick = ev => { ev.stopPropagation(); calOpen(items[+e.dataset.ci]); });
+    $$('#cbody [data-cd]').forEach(e => e.onclick = ev => { ev.stopPropagation(); ui.view = 'day'; ui.anchor = e.dataset.cd; re(); });
+    $$('#cbody [data-cdm]').forEach(e => e.onclick = () => { ui.view = 'day'; ui.anchor = e.dataset.cdm; re(); });
+    $$('#cbody [data-ct]').forEach(e => e.onclick = () => { const [d, t] = e.dataset.ct.split('|'); calCreate(d, t); });
+    const sc = $('#cbody .cal-tg-b'); if (sc && !ui.scrolled) { const n = new Date().getHours(); $('#cbody .cal-scroll').scrollTop = 0; }
+  }, e => { if ($('#cbody')) $('#cbody').innerHTML = `<div class="card" style="color:var(--bad)">${esc(e.message)}</div>`; });
+};
+
+// ---------- «Доработки»: запросы администраторов разработчику (Claude) ----------
+if (!I.send) I.send = '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>';
+I.bulb = '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>';
+const DEV_STC = {new: ['🕓', 'Ждёт', ''], work: ['🔧', 'В работе', 'gold'], reply: ['💬', 'Нужен ваш ответ', 'warn'], done: ['✅', 'Готово', 'ok'], closed: ['✖', 'Закрыт', '']};
+const DEV_DRAFT = 'dc_devdraft';
+/** Сжать картинку до JPEG (длинная сторона ≤ 1600) — для скриншотов. */
+function shrinkImg(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', .82)); }; im.onerror = () => rej(new Error('Это не картинка')); im.src = fr.result; };
+    fr.onerror = () => rej(new Error('Не удалось прочитать файл')); fr.readAsDataURL(file);
+  });
+}
+/** Поле со скриншотами: выбор файлов, вставка из буфера (Ctrl+V), превью. */
+function shotsField(box, list) {
+  const draw = () => { $('[data-shots]', box).innerHTML = list.map((d, i) => `<div class="dv-shot"><img src="${d}" alt=""><button type="button" class="ibtn" data-rm="${i}" title="Убрать">✕</button></div>`).join('');
+    $$('[data-rm]', box).forEach(b => b.onclick = () => { list.splice(+b.dataset.rm, 1); draw(); }); };
+  const add = async files => { for (const f of files) { if (list.length >= 6) break; if (!/^image\//.test(f.type)) continue; try { list.push(await shrinkImg(f)); } catch (e) { fail(e); } } draw(); };
+  $('[data-shf]', box).onchange = e => add([...e.target.files]);
+  box.addEventListener('paste', e => { const fs = [...(e.clipboardData || {}).items || []].filter(x => x.kind === 'file').map(x => x.getAsFile()).filter(Boolean); if (fs.length) { e.preventDefault(); add(fs); } });
+  draw();
+}
+const shotsHtml = () => `<div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn sm">${ic('clip')}Скриншоты<input type="file" accept="image/*" multiple hidden data-shf></label><span class="small muted">до 6 шт., можно вставить Ctrl+V</span></div><div class="dv-shots" data-shots></div>`;
+function devNew() {
+  let dr = {}; try { dr = JSON.parse(store.get(DEV_DRAFT) || '{}') || {}; } catch (e) { dr = {}; }
+  const imgs = [];
+  const mods = [...new Set(PAGES.filter(p => p.t && p.r && p.r.some(r => r !== 'client')).map(p => p.t))].concat(['Telegram-бот', 'Приложение для Android', 'Программа для Windows', 'Другое']);
+  const bg = modal('Новый запрос', `<div class="fg">
+    <div class="full chips">${Object.entries({feature: '💡 Доработка', bug: '🐞 Ошибка', question: '❓ Вопрос'}).map(([k, t]) => `<label class="chip ${(dr.kind || 'feature') === k ? 'on' : ''}"><input type="radio" name="kind" value="${k}" hidden ${(dr.kind || 'feature') === k ? 'checked' : ''}>${t}</label>`).join('')}</div>
+    ${fld('Раздел', sel('module', [['', '— не важно —']].concat(mods.map(m => [m, m])), dr.module || ''), 'full')}
+    ${fld('Коротко, что нужно', inp('title', dr.title || '', 'placeholder="Например: в календаре показывать залы цветом" maxlength="150"'), 'full')}
+    ${fld('Подробно', `<textarea class="inp" name="text" rows="7" placeholder="Что сделать, где, как должно работать. Для ошибки — что нажимали, что ожидали и что получилось.">${esc(dr.text || '')}</textarea>`, 'full')}
+    <div class="full">${shotsHtml()}</div></div>`, [
+    {t: 'Отмена'},
+    {t: ic('send') + 'Отправить', cls: 'pri', fn: async m => {
+      const v = vals(m);
+      if (!String(v.title || '').trim()) throw new Error('Напишите коротко, что нужно');
+      const r = await call('devCreate', {kind: v.kind, module: v.module, title: v.title, text: v.text, images: imgs});
+      store.set(DEV_DRAFT, null);
+      toast(r.gh ? 'Запрос №' + r.num + ' отправлен разработчику' : 'Запрос №' + r.num + ' сохранён' + (r.warn ? ' · ' + r.warn : ''));
+      S.ui.dev = {open: r.id, f: (S.ui.dev || {}).f || 'act'}; VIEWS.devreq();
+    }}], {wide: true});
+  $$('.chips .chip', bg).forEach(c => c.onclick = () => { $$('.chips .chip', bg).forEach(x => x.classList.toggle('on', x === c)); $('input', c).checked = true; });
+  const save = () => { const v = vals(bg); store.set(DEV_DRAFT, JSON.stringify({kind: v.kind, module: v.module, title: v.title, text: v.text})); };
+  $$('input,select,textarea', bg).forEach(e => e.addEventListener('input', save));
+  shotsField(bg, imgs);
+}
+function devSettingsForm(gh) {
+  modal('Связь с разработчиком', `<div class="stack">
+    <p class="small muted" style="margin:0">Запросы попадают к разработчику (Claude) задачами в <b>закрытый</b> репозиторий GitHub, ответы приходят обратно сюда. Токен хранится только на сервере приложения и в таблицу не попадает.</p>
+    <ol class="small" style="margin:0;padding-left:18px"><li>На github.com создайте закрытый (Private) репозиторий, например <b>dance-requests</b>.</li>
+      <li>Settings → Developer settings → Fine-grained tokens → Generate: доступ только к этому репозиторию, права <b>Issues</b> и <b>Contents</b> — Read and write.</li>
+      <li>Вставьте имя репозитория и токен ниже.</li></ol>
+    ${fld('Репозиторий (владелец/имя)', inp('repo', gh.repo || 'SBrazhnik/dance-requests'), 'full')}
+    ${fld(gh.on ? 'Токен (сохранён — вставьте новый, чтобы заменить)' : 'Токен', inp('token', '', 'type="password" autocomplete="off" placeholder="github_pat_…"'), 'full')}</div>`, [
+    gh.on ? {t: 'Отключить', cls: 'danger', left: 1, fn: async () => { await call('devSettings', {clearToken: true}); toast('Связь отключена'); VIEWS.devreq(); }} : null,
+    {t: 'Отмена'},
+    {t: 'Сохранить и проверить', cls: 'pri', fn: async m => { const v = vals(m); const r = await call('devSettings', {repo: v.repo, token: v.token}); toast(r.checked ? 'Подключено: ' + r.checked : 'Сохранено'); VIEWS.devreq(); }}].filter(Boolean));
+}
+function devOpen(R, q) {
+  const unread = q.thread.filter(m => !m.me).length - q.seen;
+  if (unread > 0) call('devSeen', {id: q.id}, true).then(() => { q.seen = q.thread.filter(m => !m.me).length; S.D.devUnread = Math.max(0, (S.D.devUnread || 0) - unread); }).catch(() => {});
+  const st = DEV_STC[q.status] || DEV_STC.new, K = R.kinds[q.kind] || ['💡', 'Доработка'];
+  const imgs = (ids2, k) => ids2 && ids2.length ? `<div class="dv-shots">${ids2.map(id => `<div class="dv-shot"><img data-dimg="${esc(id)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>`).join('')}</div>` : '';
+  $('#dvb').innerHTML = `<div class="card">
+    <div class="row" style="gap:8px"><button class="btn sm" id="dvbk">${ic('back')}</button><b class="grow" style="font-size:17px">№${q.num} ${K[0]} ${esc(q.title)}</b><span class="badge ${st[2]}">${st[0]} ${st[1]}</span></div>
+    <div class="small muted" style="margin-top:6px">${esc(K[1])}${q.module ? ' · ' + esc(q.module) : ''} · ${esc(q.createdBy)} · ${esc(String(q.createdAt).slice(0, 16))}${q.ghNum ? ' · задача GitHub №' + q.ghNum : ''}</div>
+    ${q.text ? `<div style="margin-top:10px;white-space:pre-wrap">${esc(q.text)}</div>` : ''}${imgs(q.images)}</div>
+    <div class="dv-th sect">${q.thread.map(m => `<div class="dv-msg ${m.me ? 'me' : ''}"><div class="small muted">${esc(m.me ? m.who : '🤖 ' + (m.who || 'Разработчик'))} · ${esc(m.at || '')}</div><div class="dv-tx">${esc(m.text || '')}</div>${imgs(m.images)}</div>`).join('') || `<div class="small muted">${R.gh.on ? 'Разработчик ответит здесь.' : 'Ответов пока нет.'}</div>`}</div>
+    <div class="card sect" id="dvr"><textarea class="inp" name="text" rows="3" placeholder="${q.status === 'reply' ? 'Ответьте на вопрос разработчика…' : q.status === 'done' ? 'Что-то не так? Напишите — запрос откроется снова' : 'Уточнение к запросу…'}"></textarea>
+      <div style="margin-top:8px">${shotsHtml()}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ${q.status === 'closed' || q.status === 'done' ? '' : 'danger'} sm" id="dvst">${q.status === 'closed' || q.status === 'done' ? 'Открыть снова' : 'Закрыть запрос'}</button><span class="spacer"></span><button class="btn pri" id="dvsend">${ic('send')}Отправить</button></div></div>`;
+  $$('[data-dimg]').forEach(im => call('devImg', {id: im.dataset.dimg}, true).then(u => { im.src = u; im.onclick = () => { const w = window.open(); if (w) w.document.write('<img src="' + u + '" style="max-width:100%">'); }; }).catch(() => { im.alt = 'нет файла'; }));
+  const shots = []; shotsField($('#dvr'), shots);
+  $('#dvbk').onclick = () => backStep('dev', () => { S.ui.dev.open = ''; VIEWS.devreq(); });
+  pushBack(() => { S.ui.dev.open = ''; VIEWS.devreq(); }, 'dev');
+  $('#dvsend').onclick = async () => { const t = $('#dvr [name=text]').value.trim(); if (!t && !shots.length) return toast('Напишите сообщение', true);
+    try { await call('devReply', {id: q.id, text: t, images: shots}); toast('Отправлено'); VIEWS.devreq(); } catch (e) { fail(e); } };
+  $('#dvst').onclick = async () => { const close = !(q.status === 'closed' || q.status === 'done'); if (close && !(await askYes('Закрыть запрос? Разработчик не будет над ним работать.'))) return;
+    try { await call('devState', {id: q.id, close}); toast(close ? 'Запрос закрыт' : 'Запрос открыт снова'); VIEWS.devreq(); } catch (e) { fail(e); } };
+}
+VIEWS.devreq = () => {
+  const ui = S.ui.dev || (S.ui.dev = {f: 'act', open: ''});
+  $('#main').innerHTML = `<div class="head"><h1>Доработки</h1><button class="btn" id="dvset" title="Связь с разработчиком">${ic('cog')}<span class="hide-sm">Связь</span></button><button class="btn pri" id="dvnew">${ic('plus')}Новый запрос</button></div>
+    <div id="dvb">${empty('Загрузка…')}</div>`;
+  $('#dvnew').onclick = devNew;
+  const my = S.pageSeq;
+  call('devList', {force: !!ui.force}, true).then(R => {
+    ui.force = false;
+    if (S.pageSeq !== my || !$('#dvb')) return;
+    $('#dvset').onclick = () => devSettingsForm(R.gh);
+    S.D.devUnread = R.list.reduce((n, q) => n + Math.max(0, q.thread.filter(m => !m.me).length - q.seen), 0);
+    const q = ui.open && R.list.find(x => x.id === ui.open);
+    if (q) return devOpen(R, q);
+    const act = x => !['done', 'closed'].includes(x.status);
+    const list = R.list.filter(x => ui.f === 'all' || (ui.f === 'act' ? act(x) : !act(x)));
+    $('#dvb').innerHTML = `${R.gh.on ? '' : `<div class="card tight row" style="margin-bottom:12px;border-color:var(--gold)"><span class="grow small">Запросы сохраняются здесь. Чтобы их получал и выполнял разработчик (Claude), подключите закрытый репозиторий GitHub — один раз.</span><button class="btn sm pri" id="dvcon">Подключить</button></div>`}
+      ${R.err ? `<div class="card tight small" style="color:var(--bad);margin-bottom:12px">${esc(R.err)}</div>` : ''}
+      <div class="row" style="margin-bottom:10px"><div class="chips">${[['act', 'Активные'], ['done', 'Готово и закрытые'], ['all', 'Все']].map(c => `<span class="chip ${ui.f === c[0] ? 'on' : ''}" data-df="${c[0]}">${c[1]}</span>`).join('')}</div><span class="spacer"></span><button class="btn sm" id="dvrf">${ic('refresh')}Проверить ответы</button></div>
+      <div class="stack">${list.map(x => { const st = DEV_STC[x.status] || DEV_STC.new, nu = x.thread.filter(m => !m.me).length - x.seen;
+        return `<div class="card tight click" data-dv="${x.id}"><div class="row"><b class="grow">№${x.num} ${(R.kinds[x.kind] || ['💡'])[0]} ${esc(x.title)}</b>${nu > 0 ? `<span class="badge warn">новый ответ</span>` : ''}<span class="badge ${st[2]}">${st[0]} ${st[1]}</span></div>
+          <div class="small muted" style="margin-top:4px">${x.module ? esc(x.module) + ' · ' : ''}${esc(x.createdBy)} · ${esc(String(x.updatedAt || x.createdAt).slice(0, 16))}${x.thread.length ? ' · сообщений: ' + x.thread.length : ''}</div></div>`; }).join('') || `<div class="card">${empty(ui.f === 'act' ? 'Активных запросов нет — нажмите «Новый запрос»' : 'Здесь пока пусто')}</div>`}</div>`;
+    if ($('#dvcon')) $('#dvcon').onclick = () => devSettingsForm(R.gh);
+    $$('[data-df]').forEach(c => c.onclick = () => { ui.f = c.dataset.df; VIEWS.devreq(); });
+    $('#dvrf').onclick = () => { ui.force = true; VIEWS.devreq(); };
+    $$('[data-dv]').forEach(c => c.onclick = () => { if (typeof markScroll === 'function') markScroll(); ui.open = c.dataset.dv; VIEWS.devreq(); window.scrollTo(0, 0); });
+  }).catch(e => { if ($('#dvb')) $('#dvb').innerHTML = `<div class="card" style="color:var(--bad)">${esc(e.message)}</div>`; });
 };
 
 VIEWS.clients = () => {
@@ -1881,7 +2333,7 @@ VIEWS.client = (id) => {
     <div class="sect"><div class="row"><h2 class="grow">Тренер оценил ученика</h2>${canGrade() ? `<button class="btn sm" id="grn">${ic('star')}Оценить занятие</button>` : ''}</div><div id="cgr" style="margin-top:8px"><div class="empty small">Загрузка…</div></div></div>
     <div class="sect"><h2>История занятий</h2><div class="tw" id="hist"><div class="empty small">Загрузка…</div></div></div>
     <div class="sect"><h2>Мероприятия и турниры</h2><div id="cev"><div class="empty small">Загрузка…</div></div></div>`;
-  $('#bk').onclick = () => go(...(S.prev || ['clients']));
+  $('#bk').onclick = () => goBack('clients');
   $('#ml').onclick = () => lessonForm({clientId: id});
   if (staff) {
     $('#ed').onclick = () => clientForm(c);
@@ -1912,10 +2364,10 @@ VIEWS.client = (id) => {
     $('#bytr').innerHTML = keys.length ? `<div class="hbars">${keys.map(k => `<div class="hb"><span>${esc(tName(k))}</span><div class="bar"><i style="width:${(by[k].ind + by[k].grp) / mx * 100}%"></i></div><span class="right"><b>${fh(by[k].ind + by[k].grp)} ч</b></span></div><div class="small muted" style="margin:-4px 0 4px">индивидуально ${fh(by[k].ind)} ч · в группах ${fh(by[k].grp)} ч · занятий ${by[k].n}</div>`).join('')}</div>` : empty('Занятий пока не было');
     const subT = Object.fromEntries(h.subs.map(s => [s.id, s.title]));
     $('#hist').innerHTML = h.lessons.length ? `<table class="t"><thead><tr><th>Дата</th><th>Тренер</th><th>Тип</th><th class="n">Часов</th><th>Абонемент</th><th>Оценка</th><th>Заметка</th></tr></thead><tbody>
-      ${h.lessons.map(l => `<tr class="${canEditLesson(l) ? 'click' : ''}" data-ls="${l.id}"><td class="nowrap">${fd(l.date)} <span class="muted">${esc(l.time)}</span></td><td>${esc(l.trainerName)}</td><td>${TYPE[l.type] || ''}</td><td class="n">${fh(l.hours)}</td><td class="small">${l.subId ? esc(subT[l.subId] || '') : '<span class="badge warn">без абонемента</span>'}</td>
+      ${h.lessons.map(l => `<tr class="${canEditLesson(l) || (l.eventId && isStaffOrTr()) ? 'click' : ''}" data-ls="${l.id}"><td class="nowrap">${fd(l.date)} <span class="muted">${esc(l.time)}</span></td><td>${esc(l.trainerName)}</td><td>${TYPE[l.type] || ''}</td><td class="n">${fh(l.hours)}</td><td class="small">${l.subId ? esc(subT[l.subId] || '') : '<span class="badge warn">без абонемента</span>'}</td>
         <td>${GL[l.id] ? `<a class="click" data-lg="${GL[l.id].id}">${grNum(GL[l.id].total)}</a>` : !l.eventId && canGrade() && (isStaff() || (S.D.me && l.trainerId === S.D.me.id)) ? `<button class="btn sm" data-lgn="${l.id}">Оценить</button>` : ''}</td><td class="small muted">${esc(l.notes)}</td></tr>`).join('')}
       </tbody></table>` : empty('Занятий пока не было');
-    $$('#hist [data-ls]').forEach(r => r.onclick = () => { const l = h.lessons.find(x => x.id === r.dataset.ls); if (canEditLesson(l)) lessonForm(l); });
+    $$('#hist [data-ls]').forEach(r => r.onclick = () => { const l = h.lessons.find(x => x.id === r.dataset.ls); if (!l) return; if (l.eventId) { if (isStaffOrTr()) editMarked(l.eventId); } else if (canEditLesson(l)) lessonForm(l); else if (isStaffOrTr()) toast('Это занятие изменить нельзя — прошло больше ' + (+S.D.settings.trainerEditDays || 7) + ' дн. Обратитесь к менеджеру', true); });
     $$('#hist [data-lgn]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = h.lessons.find(x => x.id === b.dataset.lgn); gradeForm({clientId: id, clientName: c.name, crit: h.grades && h.grades.crit, lessonId: l.id, date: l.date, trainerId: l.trainerId, lessons: [l]}); });
     $$('#hist [data-lg]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = h.grades.list.find(x => x.id === b.dataset.lg); if (g) gradeView(g, h.grades.crit); });
     // записи на тренировки: ближайшие и история
@@ -2109,7 +2561,7 @@ VIEWS.trainers = () => {
         <div class="chips" style="margin-top:8px">${progs(t.programs || t.spec).map(p => `<span class="badge">${esc(p)}</span>`).join('')}</div>
         <div class="row small muted" style="margin-top:8px"><span>Учеников: <b style="color:var(--text)">${studs[t.id] || 0}</b></span>${t.contractNo ? `<span class="badge gold">№ ${esc(t.contractNo)}</span>` : ''}</div></div>`).join('')
       || `<div class="card">${empty(S.D.trainers.length ? 'Никого не найдено — измените фильтры' : 'Добавьте первого тренера')}</div>`;
-    $$('#tr-list [data-t]').forEach(e => e.onclick = () => go('trainer', e.dataset.t));
+    $$('#tr-list [data-t]').forEach(e => e.onclick = () => { S.ui.tr = null; go('trainer', e.dataset.t); });
   };
   $('#main').innerHTML = `<div class="head"><h1>Тренеры</h1><button class="btn" id="tprn">${ic('print')}Печать</button><button class="btn pri" id="nt">${ic('plus')}Тренер</button></div>
     <div class="card filters" style="margin-bottom:12px">
@@ -2182,7 +2634,7 @@ VIEWS.trainer = (id, self) => {
   if ($('#tgr')) { const my = S.pageSeq; call('grades', {trainerId: t.id}, true).then(G => { if (S.pageSeq !== my || !$('#tgr')) return; S.gradeCrit = G.crit; $('#tgr').innerHTML = gradesHtml(G, 'trainer'); wireGrades($('#tgr'), G); }).catch(() => { if ($('#tgr')) $('#tgr').innerHTML = ''; }); }
   wireCtr($('#main'));
   $$('[data-g]').forEach(b => b.onclick = () => { S.ui.gr = {arch: false, t: '', open: b.dataset.g}; go('groups'); });
-  if ($('#bk')) $('#bk').onclick = () => go('trainers');
+  if ($('#bk')) $('#bk').onclick = () => goBack('trainers');
   if (staff) {
     $('#ed').onclick = () => trainerForm(t);
     wireArch(t);
@@ -2787,7 +3239,7 @@ function partnerCard(id) {
     <div class="kpis"><div class="kpi"><b>${subs.filter(s => (s.status || 'active') === 'active').length}</b><span>активных абонементов</span></div><div class="kpi"><b>${fh(sum(subs.filter(s => (s.status || 'active') === 'active'), s => Math.max(0, s.remaining)))}</b><span>часов осталось</span></div><div class="kpi"><b>${fh(used)}</b><span>часов использовано в этом месяце</span></div></div>
     <div class="card sect">${p.contractNo ? ctrBadge(p, true) + ' ' : `<button class="btn sm" id="ct">${ic('doc')}Присвоить договор</button> `}<span class="small">${esc([p.contact, p.phone].filter(Boolean).join(' · '))}</span>${p.notes ? `<div class="small muted" style="margin-top:6px">${esc(p.notes)}</div>` : ''}</div>
     <div class="sect"><h2>Абонементы партнёра</h2><div class="card">${subs.map(s => `<div data-c="${s.clientId}" class="click"><div class="small muted" style="margin-top:8px">${esc(cName(s.clientId))}</div>${subBlock(s)}</div>`).join('') || empty('Нет абонементов')}</div></div>`;
-  $('#bk').onclick = () => go('partners');
+  $('#bk').onclick = () => goBack('partners');
   $('#ed').onclick = () => partnerForm(p);
   $('#ns').onclick = () => subForm({partnerId: id});
   if ($('#ct')) $('#ct').onclick = contractBtn('partner', id);
@@ -2905,6 +3357,7 @@ const HELP = [
     <p><b>Главная</b> показывает итоги за выбранный период: часы тренеров, число занятий, кто занимался, новые абонементы, а также блоки «кому продлевать», «перестали ходить», мероприятия, залы, дни рождения и другие. Период выбирается кнопками «День / Неделя / Месяц / Год / Период», стрелки листают его назад и вперёд. Какие блоки видны — настраивается кнопкой «⚙ Настроить» (раздел «Настройка Главной и фото»).</p>
     <p><b>Оформление.</b> Приложение оформлено в стиле сайта клуба ano.dance: фирменные шрифты, логотип и цвета. Есть два варианта — тёмный (по умолчанию) и светлый с теми же шрифтами и тёмными кнопками. Переключить: кружок справа вверху → «Светлое оформление» / «Тёмное оформление». Выбор запоминается на этом устройстве. Печать и акты всегда белые.</p>
     <p><b>Быстрый запуск.</b> При открытии сразу видны данные с прошлого входа, а свежие подгружаются в фоне (крутится ⟳). Через пару секунд экран обновится сам.</p>
+    <p><b>На Главной всё нажимается:</b> заголовок блока (со стрелкой ›) открывает подробный раздел за тот же период — «По тренерам» → сводная по тренерам, «Расписание» и «Календарь» → календарь, «Абонементы: заканчиваются» → ученики с заканчивающимися абонементами и т. д. Плитки показателей тоже открывают подробности, строки — занятие, слот или карточку. Отмеченное занятие можно поправить, нажав на него.</p>
     <p><b>Кнопка «Назад»</b> на телефоне сначала закрывает открытое окно (введённое не сохранится), затем возвращает на предыдущий экран — <b>на то же место</b>: если вы открыли карточку ученика, тренера, партнёра, зала или мероприятия из середины списка, после «Назад» (или кнопки «←» в карточке) список откроется там же, а не сначала. Чтобы выйти из приложения, на Главной нажмите «Назад» дважды.</p>
     ${fig('home', 'Главная: фильтр по датам и итоги периода')}`},
   {id: 'trainers', t: 'Тренеры', r: STAFFR, b: () => `
@@ -2988,7 +3441,7 @@ const HELP = [
   {id: 'tr-start', t: 'Мои ученики и часы', r: ['trainer'], b: () => `
     <p>На странице «Мои ученики» — ваши ученики и остаток часов по абонементам. «Мои часы» показывают занятия и сумму за период; историю можно напечатать.</p>
     ${fig('trainer-me', 'Мои часы за период')}
-    ${steps(['Нажмите «Отметить занятие».', 'Выберите ученика, дату и часы.', '«Сохранить» — часы спишутся с абонемента.'])}
+    ${steps(['Нажмите «Отметить занятие».', 'Начните вводить фамилию ученика — выберите его в списке (↓ ↑ и Enter или пальцем; если подходит один, достаточно уйти с поля). Тренер подставится сам — с кем ученик занимался последним; другого тоже можно найти поиском.', 'Проверьте дату и часы.', '«Сохранить» — часы спишутся с абонемента.'])}
     <p>Ученики записываются на ваши слоты в приложении и через Telegram-бота. Каждая запись — заявка 🕓: подтвердите её в разделе <b>«Записи»</b> или прямо в сообщении бота кнопкой «✅ Подтвердить» (или «✖ Отклонить» с причиной). Подтвердить может и менеджер — ответит тот, кто увидит первым. Кто записан — видно в «Расписании» и в «Записях». После занятия бот попросит ученика оценить его. Если вас заменили или занятие отменили, бот пришлёт сообщение.</p>
     <p><b>Домашнее задание:</b> в «Инструменты → Паспорт танцора» при записи в дневник отметьте «Это домашнее задание» — ученик получит его в Telegram вместе со ссылкой на видео.</p>
     <p><b>Фото профиля:</b> кружок справа вверху → «Фото профиля». Фото можно подвинуть и приблизить.</p>`},
@@ -3038,7 +3491,7 @@ const HELP = [
     <h3>Оценки</h3><p>После занятия бот просит ученика поставить 1–5 звёзд и написать отзыв. Здесь — средняя оценка каждого тренера, распределение и низкие оценки, по которым стоит поговорить.</p>
     <h3>Мероприятия</h3><p>Отдельный раздел основного меню <b>«Мероприятия»</b> (раньше был во вкладке «Инструментов»). Корпоративные вечера, турниры, выступления: дата, место, репетиции. «＋ Участник» — выберите ученика (поиск по фамилии) и партнёра: по умолчанию это <b>тренер</b> (подставится закреплённый за учеником), можно выбрать другого ученика или вписать имя. «Пригласить через бота» — ученики получат кнопку «🎉 Участвую», партнёра им потом можно указать карандашом в списке. Бот напомнит накануне о мероприятии и репетициях. «Итоги» — результат и баллы каждому: попадут в корпоративную лигу и паспорт танцора, участники получат поздравление.</p>
     <h3>Залы</h3><p>Вверху — карточки залов клуба: фото, площадь, адрес (нажмите, чтобы открыть фото крупно). Кнопка «Загрузить с сайта ano.dance» берёт названия, площадь и фото с сайта клуба и привязывает их к залам приложения с похожими названиями; ✏ на карточке — поправить название, площадь или поставить своё фото; «＋ Зал» — карточка для зала, которого нет на сайте (галка «Добавить в список залов» сразу добавит его в формы). Фото хранятся в папке «Медиа/Залы» на Google Диске.</p><p>Ниже — календарь недели по залам: занятия и аренда. Красным — пересечения. Зал занятия выбирается в форме слота; при сохранении слота или аренды приложение предупредит, если зал занят.</p>
-    <h3>Замена тренера</h3><p>Выберите тренера и период, отметьте занятия и назначьте замену или отмените их. Записанные ученики и новый тренер получат сообщение в Telegram. Отмена слота в «Расписании» тоже теперь сообщает записанным.</p>
+    <h3>Замена тренера</h3><p>Выберите тренера и период. Появятся его занятия в расписании (и будущие, и уже проведённые) и уже отмеченные занятия. Отметьте нужное и назначьте замену — тренер поменяется везде: в расписании, записях, отметках и часах для актов. Галка «Передать группы» отдаёт новому тренеру и группы, если он ведёт их дальше. Записанные ученики и новый тренер получат сообщение в Telegram. Отмена слота в «Расписании» тоже сообщает записанным.</p>
     <h3>Финансы</h3><p>Доход (оплаченные абонементы и аренда), оплата тренерам по ставкам, прочие расходы (кнопка «＋ Расход»), прибыль по месяцам и маржа по компаниям. Статьи расходов настраиваются кнопкой «Статьи».</p>
     <h3>Ссылка для HR</h3><p>На вкладке «Отчёт для HR» выберите компанию и нажмите «Создать ссылку» — HR открывает отчёт по своим сотрудникам сам, без логина. Ссылку можно отключить в любой момент.</p>
     <h3>Домашние задания</h3><p>В паспорте танцора при записи в дневник отметьте «Это домашнее задание» — ученик получит его в Telegram вместе со ссылкой на видео. Видео с YouTube показываются превью.</p>
@@ -3081,6 +3534,18 @@ const HELP = [
       <li><b>Залы</b> — карточки залов с фото и площадью, неделя по залам, пересечения красным.</li>
       <li><b>Замена тренера</b> — заменить или отменить занятия за период, всем придёт сообщение.</li>
       <li><b>Фото и видео</b> — галерея занятий и турниров.</li></ul>`},
+  {id: 'calendar', t: 'Календарь', r: ['admin', 'manager', 'trainer'], b: () => `
+    <p><b>Календарь</b> показывает всё, что происходит в клубе, в одном месте — как Google Календарь.</p>
+    <ul><li><b>Виды:</b> Месяц, Неделя, Рабочая неделя (пн–пт), День и Список. Стрелки листают, «Сегодня» возвращает, дату можно выбрать. Нажмите на число — откроется этот день.</li>
+      <li><b>Что видно</b> (цвет слева): расписание для записи, отмеченные индивидуальные занятия, группы и события, мероприятия клуба и репетиции, аренда, свободное время тренеров. Ненужное выключается кнопками-фильтрами; можно показать одного тренера или один зал. На телефоне фильтры прячутся под «Фильтры».</li>
+      <li><b>Нажмите на событие</b> — подробности: время, тренер, зал, ученики (имена нажимаются). Там же «Изменить» (поправить отмеченное занятие), «Отметить» и «Записи» для слота, «Открыть мероприятие».</li>
+      <li><b>Нажмите на пустое время</b> (в неделе и дне) — сразу отметить занятие, добавить групповое, слот для записи${role() === 'trainer' ? ' или своё свободное время' : ' или аренду'} на этот день и час.</li></ul>
+    ${role() === 'trainer' ? '<p>Тренер видит свои занятия, слоты и свободное время, а также мероприятия клуба.</p>' : '<p>Блок «Календарь» есть и на Главной — за выбранный там день, неделю или месяц; «Открыть» переходит в полный календарь на тот же период.</p>'}`},
+  {id: 'devreq', t: 'Доработки', r: ['admin'], b: () => `
+    <p>Раздел <b>«Доработки»</b> — запросы разработчику (Claude) прямо из приложения.</p>
+    ${steps(['«Новый запрос» → выберите: 💡 доработка, 🐞 ошибка или ❓ вопрос, и раздел приложения.', 'Коротко напишите, что нужно, и подробно — как должно работать. Для ошибки: что нажимали, что ожидали, что получилось.', 'Приложите скриншоты (кнопка «Скриншоты» или Ctrl+V) — до 6 штук.', '«Отправить». Черновик сохраняется, если отвлечься.'])}
+    <p>Статусы: 🕓 ждёт, 🔧 в работе, 💬 нужен ваш ответ (разработчик спросил — ответьте в запросе), ✅ готово. Новый ответ отмечается цифрой у пункта «Доработки» в меню. Если после «Готово» что-то не так — просто напишите в запросе, он откроется снова.</p>
+    <p><b>Связь с разработчиком</b> (кнопка «Связь», один раз): запросы уходят задачами в закрытый репозиторий GitHub. Создайте закрытый репозиторий (например, dance-requests) и токен с правами Issues и Contents (чтение и запись) только к нему, вставьте их в «Связь». Токен хранится на сервере приложения, в таблицу и в браузеры не попадает. Пока связь не подключена, запросы сохраняются в приложении.</p>`},
   {id: 'audit', t: 'Журнал работы сотрудников', r: ['admin'], b: () => `
     <p><b>Инструменты → Журнал работы</b> видит только администратор (менеджерам и тренерам его открыть нельзя).</p>
     <ul><li><b>Карточки сотрудников:</b> время в системе за период, число сеансов и дней, сколько изменений сделал, сколько заявок подтвердил ✅ и отклонил ✖, по каким разделам работал, минуты по дням.</li>
@@ -3483,6 +3948,14 @@ VIEWS.booking = () => {
 // id — дата и номер (сравниваются как строки). r — кому показывать пункт; без r — всем.
 const NW_AD = ['admin'], NW_ST = ['admin', 'manager'], NW_TR = ['trainer'], NW_CL = ['client'], NW_STT = ['admin', 'manager', 'trainer'];
 const CHANGES = [
+  {id: '2026-12-07.1', date: '07.12.2026', title: 'Календарь, удобная Главная, замена тренера, «Доработки»', items: [
+    {t: '<b>Календарь</b> — всё, что происходит в клубе, как в Google Календаре: месяц, неделя, рабочая неделя, день и список. Расписание, отмеченные занятия, группы и события, мероприятия и репетиции, аренда, свободное время тренеров; фильтр по тренеру и залу. Нажмите на событие — подробности и действия (изменить, отметить, записи); на пустое время — создать занятие, слот или аренду. Блок «Календарь» есть и на Главной.', r: NW_STT},
+    {t: '<b>Главная нажимается</b>: заголовки блоков, плитки показателей и строки открывают подробности за тот же период (отчёты, календарь, записи, карточки). Строка в «Занятиях за период» открывает занятие для правки.', r: NW_ST},
+    {t: 'Отмеченное занятие можно поправить: из Календаря, с Главной, из истории в карточке ученика — в том числе групповое.', r: NW_STT},
+    {t: '<b>Замена тренера</b> теперь переносит и уже отмеченные занятия (с часами для актов), и проведённые занятия из расписания; группы можно передать новому тренеру насовсем. При отметке занятия группы подставляется тренер-замена из расписания.', r: NW_ST},
+    {t: '«Отметить занятие»: ученик и тренер выбираются поиском — начните вводить фамилию, ↓ ↑ и Enter или просто уйдите с поля, если подходит один человек. Тренер подставляется сам — с кем ученик занимался последним.', r: NW_STT},
+    {t: 'Кнопка «←» в карточках ученика и тренера возвращает туда, откуда пришли (а не в общий список).', r: NW_STT},
+    {t: '<b>Доработки</b> — запросы разработчику прямо из приложения: доработка, ошибка или вопрос, со скриншотами. Ответы и статус («в работе», «нужен ваш ответ», «готово») видны здесь же.', r: NW_AD}]},
   {id: '2026-11-12.8', date: '12.11.2026', title: 'Без полосы «создано пользователем Google Apps Script»', items: [
     {t: 'После обновления приложение перезагружается на corpdance.ru, а не на служебный адрес Google — полоса «Это приложение создано пользователем Google Apps Script» больше не появляется. Её же убрали в программе для Windows, ссылки входа из бота ведут на corpdance.ru.'}]},
   {id: '2026-11-12.7', date: '12.11.2026', title: 'Подписи оценок и лёгкая программа для Windows', items: [

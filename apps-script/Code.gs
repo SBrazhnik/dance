@@ -7,7 +7,7 @@
  */
 
 const CLUB_NAME = 'Клуб корпоративных бальных танцев';
-const APP_VER = '2026-11-12.8'; // меняется при каждом обновлении — открытые страницы предложат перезагрузку
+const APP_VER = '2026-12-07.1'; // меняется при каждом обновлении — открытые страницы предложат перезагрузку
 const STAFF = ['admin', 'manager'];
 const ALL = ['admin', 'manager', 'trainer', 'client'];
 const SESSION_DAYS = 30;
@@ -122,6 +122,10 @@ const TABLES = {
   visits: ['Сеансы работы', [
     ['id', 'ID'], ['userId', 'ID пользователя'], ['userName', 'Кто'], ['role', 'Роль'], ['date', 'Дата', 'd'], ['start', 'Начало'], ['end', 'Конец'],
     ['minutes', 'Минут', 'n'], ['calls', 'Запросов', 'n'], ['writes', 'Изменений', 'n'], ['pages', 'Разделы'], ['device', 'Устройство']]],
+  devreq: ['Доработки', [
+    ['id', 'ID'], ['num', '№', 'n'], ['kind', 'Тип'], ['module', 'Раздел'], ['title', 'Заголовок'], ['text', 'Описание'], ['status', 'Статус'],
+    ['images', 'Скриншоты (ID файлов)'], ['thread', 'Переписка (JSON)'], ['ghNum', '№ задачи GitHub', 'n'], ['seen', 'Прочитано ответов', 'n'],
+    ['createdBy', 'Автор'], ['createdById', 'ID автора'], ['createdAt', 'Создано'], ['updatedAt', 'Обновлено']]],
   grades: ['Оценки учеников', [
     ['id', 'ID'], ['date', 'Дата', 'd'], ['clientId', 'ID ученика'], ['clientName', 'Ученик'], ['trainerId', 'ID тренера'], ['trainerName', 'Тренер'],
     ['lessonId', 'ID занятия'], ['scores', 'Оценки по критериям'], ['total', 'Общая', 'n'], ['comment', 'Комментарий'], ['createdBy', 'Кто оценил'], ['createdAt', 'Создано']]],
@@ -476,7 +480,7 @@ function tz_() { return ss_().getSpreadsheetTimeZone() || Session.getScriptTimeZ
 
 function ensureSchema_() {
   const props = PropertiesService.getScriptProperties();
-  const ver = 'schema-15';
+  const ver = 'schema-16';
   if (props.getProperty('schema') === ver) return;
   const ss = ss_();
   Object.keys(TABLES).forEach(key => {
@@ -523,7 +527,7 @@ function norm_(v, type) {
   return s;
 }
 
-const NO_PREFETCH = ['audit', 'visits'];
+const NO_PREFETCH = ['audit', 'visits', 'devreq'];
 const LIGHT_ACTIONS = ['apkInfo', 'brandFont', 'ping', 'avatarsLoad', 'avatarGet', 'markSeen', 'logError', 'getMessages', 'mediaList', 'mediaGet', 'pendingInfo'];
 const _lazy = {};
 function tbl_(key) {
@@ -994,7 +998,7 @@ function load_(user) {
       partners: tbl_('partners').rows, rent: tbl_('rent').rows,
       contracts: tbl_('contracts').rows, acts: tbl_('acts').rows, groups: tbl_('groups').rows,
     });
-    if (user.role === 'admin') res.users = tbl_('users').rows.map(pubUserFull_);
+    if (user.role === 'admin') { res.users = tbl_('users').rows.map(pubUserFull_); try { res.devUnread = devUnread_(); } catch (e) { res.devUnread = 0; } }
   } else if (user.role === 'trainer') {
     const mine = trainerClientIds_(user.trainerId);
     const me = Object.assign({}, trainers.find(t => t.id === user.trainerId) || {});
@@ -1855,7 +1859,7 @@ function facts_(from, to, trainerFilter) {
     if (l.date < from || l.date > to) return;
     if (l.eventId) facts.push({ date: l.date, tr: l.trainerId, cl: l.clientId, type: l.type, th: 0, ch: l.hours, n: 0, ev: l.eventId, sub: l.subId });
     // индивидуальное без абонемента ученик оплачивает тренеру сам — в расчёты клуба и акты не входит (own)
-    else facts.push({ date: l.date, tr: l.trainerId, cl: l.clientId, type: l.type || 'ind', th: l.hours, ch: l.hours, n: 1, sub: l.subId, own: l.subId ? 0 : 1 });
+    else facts.push({ id: l.id, date: l.date, tr: l.trainerId, cl: l.clientId, type: l.type || 'ind', th: l.hours, ch: l.hours, n: 1, sub: l.subId, own: l.subId ? 0 : 1 });
   });
   tbl_('events').rows.forEach(e => {
     if (e.date < from || e.date > to) return;
