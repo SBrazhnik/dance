@@ -80,15 +80,18 @@ async function clRefresh() { await CL.load(true); await TL.load(true); if (S.rou
 
 const TOOL_TABS = {bot: 'Telegram-бот', renew: 'Продления', lost: 'Удержание', rate: 'Оценки', fests: 'Мероприятия', halls: 'Залы', subst: 'Замена тренера', money: 'Финансы',
   media: 'Фото и видео', pair: 'Подбор пары', passport: 'Паспорт танцора', league: 'Корпоративная лига', hr: 'Отчёт для HR', my: 'Мой прогресс', tg: 'Telegram', access: 'Доступ'};
-const TOOL_FOR = {
+const TOOL_FOR_DEF = {
   admin: ['bot', 'renew', 'lost', 'rate', 'fests', 'halls', 'subst', 'money', 'media', 'pair', 'passport', 'league', 'hr', 'access'],
   manager: ['bot', 'renew', 'lost', 'rate', 'fests', 'halls', 'subst', 'money', 'media', 'pair', 'passport', 'league', 'hr'],
   trainer: ['pair', 'passport', 'league', 'halls', 'media', 'tg'],
   client: ['my', 'league', 'media', 'tg'],
 };
+/** Список вкладок роли берём с сервера (TOOL_TABS_FOR в Tools.gs) — чтобы копии не расходились.
+ *  Запасной вариант нужен только если сервер старый и ещё не присылает tabsFor. */
+const toolFor = r => ((S.D && S.D.tabsFor && S.D.tabsFor[r]) || TOOL_FOR_DEF[r] || []);
 const toolAcc = () => (S.D && S.D.toolsAccess) || {};
 const hasTool = k => role() === 'admin' || (toolAcc()[role()] || []).includes(k);
-TL.tabs = () => (TOOL_FOR[role()] || []).filter(k => k !== 'fests' && hasTool(k)).map(k => [k, k === 'league' && role() !== 'admin' && role() !== 'manager' ? 'Лига' : TOOL_TABS[k]]);
+TL.tabs = () => toolFor(role()).filter(k => k !== 'fests' && hasTool(k)).map(k => [k, k === 'league' && role() !== 'admin' && role() !== 'manager' ? 'Лига' : TOOL_TABS[k]]);
 (function () {
   const pg = PAGES.find(p => p.k === 'tools');
   if (pg) Object.defineProperty(pg, 'r', {get: () => ['admin'].concat(['manager', 'trainer', 'client'].filter(r => (toolAcc()[r] || []).length)), configurable: true});
@@ -108,16 +111,16 @@ const ACC_NOTE = {
 TLV.access = () => {
   const acc = JSON.parse(JSON.stringify(toolAcc()));
   const roles = [['manager', 'Менеджер'], ['trainer', 'Тренер'], ['client', 'Ученик']];
-  const keys = [...new Set(TOOL_FOR.manager.concat(TOOL_FOR.trainer, TOOL_FOR.client))];
+  const keys = [...new Set(toolFor('manager').concat(toolFor('trainer'), toolFor('client')))];
   $('#tlb').innerHTML = `<p class="small muted" style="margin-top:0">Отметьте, какие вкладки «Инструментов» видят другие роли. Администратору доступно всё. Раздел «Инструменты» появится в меню у роли, как только ей открыта хотя бы одна вкладка. Права проверяются и на сервере: закрытую вкладку нельзя открыть в обход.</p>
     <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn sm" data-pre="none">Только администратор</button><button class="btn sm" data-pre="mgr">Менеджеру всё, кроме финансов</button><button class="btn sm" data-pre="std">Рекомендуемое</button></div>
     <div class="tw"><table class="t"><thead><tr><th>Вкладка</th>${roles.map(r => `<th style="text-align:center">${r[1]}</th>`).join('')}<th>Что внутри</th></tr></thead><tbody>
-    ${keys.map(k => `<tr><td><b>${esc(TOOL_TABS[k])}</b></td>${roles.map(r => `<td style="text-align:center">${TOOL_FOR[r[0]].includes(k) ? `<input type="checkbox" data-acc="${r[0]}|${k}" ${(acc[r[0]] || []).includes(k) ? 'checked' : ''} style="width:20px;height:20px">` : '<span class="muted">—</span>'}</td>`).join('')}<td class="small muted">${esc(ACC_NOTE[k] || '')}</td></tr>`).join('')}
+    ${keys.map(k => `<tr><td><b>${esc(TOOL_TABS[k])}</b></td>${roles.map(r => `<td style="text-align:center">${toolFor(r[0]).includes(k) ? `<input type="checkbox" data-acc="${r[0]}|${k}" ${(acc[r[0]] || []).includes(k) ? 'checked' : ''} style="width:20px;height:20px">` : '<span class="muted">—</span>'}</td>`).join('')}<td class="small muted">${esc(ACC_NOTE[k] || '')}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn pri" id="accs">Сохранить доступ</button></div>`;
   const set = o => { $$('[data-acc]').forEach(c => { const [r, k] = c.dataset.acc.split('|'); c.checked = (o[r] || []).includes(k); }); };
-  $$('[data-pre]').forEach(b => b.onclick = () => set(b.dataset.pre === 'none' ? {} : b.dataset.pre === 'mgr' ? {manager: TOOL_FOR.manager.filter(k => k !== 'money')}
-    : {manager: TOOL_FOR.manager.filter(k => k !== 'money'), trainer: ['passport', 'league', 'halls', 'media', 'tg'], client: ['my', 'league', 'media', 'tg']}));
+  $$('[data-pre]').forEach(b => b.onclick = () => set(b.dataset.pre === 'none' ? {} : b.dataset.pre === 'mgr' ? {manager: toolFor('manager').filter(k => k !== 'money')}
+    : {manager: toolFor('manager').filter(k => k !== 'money'), trainer: ['passport', 'league', 'halls', 'media', 'tg'], client: ['my', 'league', 'media', 'tg']}));
   $('#accs').onclick = async () => {
     const o = {manager: [], trainer: [], client: []};
     $$('[data-acc]').forEach(c => { if (c.checked) { const [r, k] = c.dataset.acc.split('|'); o[r].push(k); } });
@@ -896,7 +899,7 @@ function mdWire(root, items, after) {
 function mdView(it, after) {
   const mine = role() !== 'client' && (isStaffRole() || it.author === S.user.name);
   const yt = CL.yt(it.url);
-  const bg = modal(esc(it.title || it.festTitle || 'Медиа'), `<div class="md-view" id="mdv">${it.type === 'photo' && it.hasFile ? empty('Загружаю фото…') : yt ? `<iframe src="${CL.url('www.youtube.com/embed/' + yt)}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>` : it.preview ? `<img src="${it.preview}" alt="">` : ''}</div>
+  const bg = modal(it.title || it.festTitle || 'Медиа', `<div class="md-view" id="mdv">${it.type === 'photo' && it.hasFile ? empty('Загружаю фото…') : yt ? `<iframe src="${CL.url('www.youtube.com/embed/' + yt)}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>` : it.preview ? `<img src="${it.preview}" alt="">` : ''}</div>
       <div class="small" style="margin-top:10px">${fd(it.date)}${it.festTitle ? ' · ' + esc(it.festTitle) : ''}${it.names ? '<br>На фото / видео: ' + esc(it.names) : ''}<br><span class="muted">Добавил(а): ${esc(it.author)}${it.size ? ' · ' + (it.size / 1048576).toFixed(1) + ' МБ' : ''}</span></div>
       <div class="row" id="mdl" style="margin-top:10px;gap:8px"></div>`,
   [mine ? {t: ic('trash') + 'Удалить', cls: 'danger', left: 1, fn: async () => { if (!(await askYes('Удалить? Файл уйдёт в корзину Google Диска.'))) return false; await call('mediaDel', {id: it.id}); toast('Удалено'); if (after) after(); }} : null,
@@ -1336,7 +1339,7 @@ ST.send = async c => {
 </script>
 <script>
 TOOL_TABS.audit = 'Журнал работы';
-TOOL_FOR.admin.push('audit');
+TOOL_FOR_DEF.admin.push('audit');
 ACC_NOTE.audit = 'действия и время работы сотрудников — только администратор';
 const AU_ROLE = {admin: 'Администратор', manager: 'Менеджер', trainer: 'Тренер'};
 const auMin = m => { m = Math.round(+m || 0); return m >= 60 ? Math.floor(m / 60) + ' ч ' + (m % 60 ? m % 60 + ' мин' : '') : m + ' мин'; };

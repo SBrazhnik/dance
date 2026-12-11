@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Клуб корпоративных бальных танцев — учёт занятий.
  * Серверная часть (Google Apps Script, привязанный к Google Таблице).
  *
@@ -7,7 +7,7 @@
  */
 
 const CLUB_NAME = 'Клуб корпоративных бальных танцев';
-const APP_VER = '2026-12-07.1'; // меняется при каждом обновлении — открытые страницы предложат перезагрузку
+const APP_VER = '2026-12-11.2'; // меняется при каждом обновлении — открытые страницы предложат перезагрузку
 const STAFF = ['admin', 'manager'];
 const ALL = ['admin', 'manager', 'trainer', 'client'];
 const SESSION_DAYS = 30;
@@ -640,7 +640,13 @@ function apkLatest_() {
   return res;
 }
 /** Если меняли структуру таблицы (удаляли строки, сортировали) — запустите, чтобы приложение перечитало всё. */
-function clearCache() { Object.keys(TABLES).forEach(k => CacheService.getScriptCache().remove('v_' + k)); }
+function clearCache() {
+  // Ключи кэша лежат с префиксом CK ('k2'), поэтому remove('v_' + k) не находил ничего.
+  // Сбрасываем поколение листа (оно снимает и v_, и чанки) и забываем прочитанное в этом запросе.
+  Object.keys(TABLES).forEach(k => bumpGen_(k));
+  Object.keys(_cache).forEach(k => delete _cache[k]);
+  Object.keys(_lazy).forEach(k => delete _lazy[k]);
+}
 
 function buildTbl_(key, values, sheet) {
   const [name, cols] = TABLES[key];
@@ -977,6 +983,9 @@ function load_(user) {
   res.seenNews = S['seen:' + user.id] || '';
   res.newsCustom = S.news_custom || '';
   res.toolsAccess = typeof toolsAccess_ === 'function' ? toolsAccess_() : {};
+  // какие вкладки могут быть у каждой роли — один источник правды (TOOL_TABS_FOR в Tools.gs),
+  // иначе список на клиенте и на сервере расходится и вкладка «видна, но не открывается»
+  res.tabsFor = typeof TOOL_TABS_FOR !== 'undefined' ? TOOL_TABS_FOR : null;
   res.dict = tbl_('dict').rows;
   res.bookConfirm = bookConfirmOn_();
   res.hallPar = hallPar_();

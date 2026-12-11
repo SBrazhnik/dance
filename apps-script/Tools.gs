@@ -316,21 +316,64 @@ function hrReport_(user, p) {
 // 5. Telegram-бот
 // ---------------------------------------------------------------------------
 function tgToken_() { return PropertiesService.getScriptProperties().getProperty('tgToken') || ''; }
+/** Ошибка Telegram с кодом ответа и паузой, которую просит сам Telegram (429). */
+function tgErr_(msg, code, retryAfter) {
+  const e = new Error(msg);
+  e.tgCode = +code || 0;
+  e.retryAfter = +retryAfter || 0;
+  return e;
+}
 function tgCall_(method, payload) {
   const token = tgToken_();
   if (!token) throw new Error('Бот не подключён');
   const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, {
     method: 'post', contentType: 'application/json', payload: JSON.stringify(payload || {}), muteHttpExceptions: true });
   const j = parseJson_(r.getContentText(), {}) || {};
-  if (!j.ok) throw new Error('Telegram: ' + (j.description || ('код ' + r.getResponseCode())));
+  if (!j.ok) {
+    const code = +j.error_code || r.getResponseCode();
+    const ra = (j.parameters && j.parameters.retry_after) || 0;
+    throw tgErr_('Telegram: ' + (j.description || ('код ' + code)), code, ra);
+  }
   return j.result;
 }
 let _tgCollect = null; // если массив — сюда пишутся [chatId, messageId] отправленных сообщений (чтобы потом их обновить)
+/** Чат, в который больше не достучаться: бот заблокирован, пользователь удалён, чат не найден. */
+const TG_DEAD_RE = /bot was blocked|user is deactivated|chat not found|bot can't initiate|PEER_ID_INVALID|CHAT_WRITE_FORBIDDEN/i;
+/**
+ * Отправка с разбором ответа Telegram: 429 — ждём столько, сколько просит Telegram, и повторяем;
+ * «мёртвый» чат — выключаем уведомления, чтобы не долбить его в каждой рассылке; остальное — в журнал ошибок.
+ * Возвращает true/false, как раньше: вызывающий код менять не нужно.
+ */
 function tgSend_(chatId, text, markup) {
   const p = { chat_id: chatId, text: text, parse_mode: 'HTML', disable_web_page_preview: true };
   if (markup) p.reply_markup = markup;
-  try { const r = tgCall_('sendMessage', p); if (_tgCollect && r && r.message_id) _tgCollect.push([String(chatId), r.message_id]); return true; }
-  catch (e) { return false; }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = tgCall_('sendMessage', p);
+      if (_tgCollect && r && r.message_id) _tgCollect.push([String(chatId), r.message_id]);
+      return true;
+    } catch (e) {
+      // 429: Telegram сам указывает паузу; дольше 5 с в одном запросе не ждём (лимит выполнения 6 минут)
+      if (+e.tgCode === 429 && attempt < 2) { Utilities.sleep(Math.min(Math.max(+e.retryAfter || 1, 1) * 1000, 5000)); continue; }
+      tgFail_(chatId, e);
+      return false;
+    }
+  }
+  return false;
+}
+/** Записать причину недоставки и, если чат «мёртвый», отключить ему уведомления. */
+function tgFail_(chatId, e) {
+  const msg = (e && e.message) || String(e);
+  if (TG_DEAD_RE.test(msg) || +e.tgCode === 403) {
+    try {
+      const rows = tbl_('tg').rows.filter(r => String(r.chatId) === String(chatId) && r.notify);
+      rows.forEach(r => update_('tg', r.id, { notify: false }));
+    } catch (x) { /* отметить не вышло — не критично */ }
+  }
+  try { // один и тот же чат не засоряет журнал: пишем не чаще раза в 10 минут
+    const c = cache_(), k = 'tgErr_' + String(chatId) + '_' + msg.slice(0, 40);
+    if (!c.get(k)) { c.put(k, '1', 600); logError_('бот', 'tgSend', msg, '', String(chatId).slice(0, 20)); }
+  } catch (x) { /* журнал недоступен */ }
 }
 function num_(n) { return String(round2_(+n || 0)).replace('.', ','); }
 function tgEsc_(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -773,10 +816,13 @@ function botBroadcast_(user, p) {
   if (list.length && !tgToken_()) throw new Error('Сначала подключите бота');
   const msg = bcText_(p);
   let sent = 0, failed = 0;
-  list.forEach((r, i) => {
-    if (tgSend_(r.chatId, msg)) sent++; else failed++;
+  for (let i = 0; i < list.length; i++) {
+    if (tgSend_(list[i].chatId, msg)) sent++; else failed++;
+    // ни одного успеха и уже десяток отказов — проблема не в получателе (токен, бот отключён):
+    // не жжём лимит выполнения на остальных
+    if (!sent && failed >= 10) break;
     if (i % 25 === 24) Utilities.sleep(1000); // ограничение Telegram — не больше ~30 сообщений в секунду
-  });
+  }
   const cat = (BC_TYPES[p.category] || BC_TYPES.info)[1];
   withLock_(() => {
     Object.keys(_cache).forEach(k => delete _cache[k]);

@@ -214,8 +214,9 @@ function clubCallback_(cq) {
       const b = find_('bookings', d[1]);
       if (!b || !own(b.clientId)) return tgAnswer_(cq, 'Запись не найдена');
       if (b.status === 'cancelled') return tgAnswer_(cq, 'Запись уже отменена');
+      const wasStatus = b.status; // cancelBooking_ меняет тот же объект в кэше — запоминаем до вызова
       cancelBooking_({ role: 'client', clientId: b.clientId }, { id: b.id });
-      tgAnswer_(cq, b.status === 'wait' ? 'Вы вышли из листа ожидания' : b.status === 'pending' ? 'Заявка отменена' : 'Запись отменена. Спасибо, что предупредили!');
+      tgAnswer_(cq, wasStatus === 'wait' ? 'Вы вышли из листа ожидания' : wasStatus === 'pending' ? 'Заявка отменена' : 'Запись отменена. Спасибо, что предупредили!');
       const isList = /Расписание на неделю/.test(cq.message.text || '');
       const isMy = /Мои записи/.test(cq.message.text || '');
       if (isList) return tgEdit_(cq, botScheduleMsg_(b.clientId));
@@ -1339,17 +1340,30 @@ function festInvite_(user, p) {
 function festResults_(user, p) {
   const f = must_('fests', p.festId, 'Мероприятие');
   let n = 0;
+  const mark = 'Мероприятие «' + f.title + '»'; // по этому префиксу узнаём уже записанные итоги
+  const sent = p.notify ? botSent_() : null;
   [].concat(p.rows || []).forEach(x => {
     const g = find_('regs', x.regId);
     if (!g || g.festId !== f.id || g.status === 'cancelled') return;
     const result = String(x.result || '').slice(0, 200), points = +x.points || 0;
     update_('regs', g.id, { result, points });
-    const what = 'Мероприятие «' + f.title + '»' + (result ? ': ' + result : '');
-    if (p.toLeague && points) insert_('awards', { date: f.date, clientId: g.clientId, clientName: g.clientName, title: what.slice(0, 200), points });
-    if (p.toPassport) insert_('diary', { clientId: g.clientId, trainerId: '', trainerName: '', date: f.date, text: what + (g.partnerName ? ' (в паре с ' + g.partnerName + ')' : ''), video: '', createdBy: user.name });
-    if (p.notify) tgNotify_('client', g.clientId, '🏆 Итоги «' + tgEsc_(f.title) + '»' + (result ? ': <b>' + tgEsc_(result) + '</b>' : '') + (points && p.toLeague ? '\n+' + num_(points) + ' баллов в корпоративную лигу' : '') + '\nСпасибо за участие!', null, null, null, false);
+    const what = mark + (result ? ': ' + result : '');
+    // повторный запуск «Итогов» не дублирует записи: найденное обновляем, новое добавляем
+    if (p.toLeague && points) {
+      const ex = tbl_('awards').rows.find(a => a.clientId === g.clientId && a.date === f.date && String(a.title || '').indexOf(mark) === 0);
+      if (ex) update_('awards', ex.id, { points: points, title: what.slice(0, 200) });
+      else insert_('awards', { date: f.date, clientId: g.clientId, clientName: g.clientName, title: what.slice(0, 200), points });
+    }
+    if (p.toPassport) {
+      const full = what + (g.partnerName ? ' (в паре с ' + g.partnerName + ')' : '');
+      const ex = tbl_('diary').rows.find(d => d.clientId === g.clientId && d.date === f.date && String(d.text || '').indexOf(mark) === 0);
+      if (ex) update_('diary', ex.id, { text: full });
+      else insert_('diary', { clientId: g.clientId, trainerId: '', trainerName: '', date: f.date, text: full, video: '', createdBy: user.name });
+    }
+    if (p.notify) tgNotify_('client', g.clientId, '🏆 Итоги «' + tgEsc_(f.title) + '»' + (result ? ': <b>' + tgEsc_(result) + '</b>' : '') + (points && p.toLeague ? '\n+' + num_(points) + ' баллов в корпоративную лигу' : '') + '\nСпасибо за участие!', null, 'fres:' + f.id + ':' + g.id, sent, false);
     n++;
   });
+  if (sent) botSentSave_(sent);
   update_('fests', f.id, { status: 'done', results: String(p.summary || '').slice(0, 2000) });
   return n;
 }
@@ -1470,6 +1484,20 @@ function hallFits_(hall, date, a, b, skipSlot) {
   return true;
 }
 function hallList_() { return String(settings_().halls || '').split(',').map(x => x.trim()).filter(Boolean); }
+/** Убрать зал из списка приложения (формы слотов и аренды) и из карты одновременных занятий. */
+function hallUnlist_(name) {
+  const list = hallList_().filter(x => x !== name);
+  setSetting_('halls', list.join(', '));
+  const par = hallPar_();
+  if (par[name] !== undefined) { delete par[name]; setSetting_('hallPar', JSON.stringify(par)); }
+}
+/** Добавить зал в список приложения, если его там ещё нет. */
+function hallListAdd_(name) {
+  const n = String(name || '').replace(/,/g, ' ').trim().slice(0, 100);
+  if (!n) return;
+  const list = hallList_();
+  if (list.indexOf(n) < 0) setSetting_('halls', list.concat([n]).join(', '));
+}
 /** Занятость тренера в день: слоты (кроме отменённых). */
 function trainerBusy_(trainerId, date) {
   return tbl_('slots').rows.filter(s => s.trainerId === trainerId && s.date === date && s.status !== 'cancelled' && hm_(s.time) >= 0)
@@ -1528,22 +1556,21 @@ function requestInd_(user, p) {
   const a = hm_(p.time), len = Math.round((+p.hours || 1) * 60);
   if (a < 0 || len < 30 || len > 240) throw new Error('Выберите время и длительность');
   const b = a + len;
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    const wins = tbl_('avail').rows.filter(w => w.trainerId === t.id && w.date === p.date);
-    const w = wins.find(x => availFree_(x).some(q => q[0] <= a && b <= q[1]));
-    if (!w) throw new Error('Это время у тренера уже занято — выберите другое');
-    // зал: из «окна», иначе любой, где есть место
-    const halls = w.hall ? [w.hall] : hallList_();
-    const hall = halls.find(h => hallFits_(h, p.date, a, b)) || (halls.length ? null : '');
-    if (hall === null) throw new Error(w.hall ? 'В зале «' + w.hall + '» в это время нет места — выберите другое время' : 'Все залы в это время заняты — выберите другое время');
-    const ty = tbl_('dict').rows.find(x => x.group === 'type' && typeKind_(x.id) === 'ind' && x.active !== false);
-    const type = ty ? ty.id : 'ind';
-    const sid = insert_('slots', { date: p.date, time: mh_(a), hours: len / 60, trainerId: t.id, trainerName: t.name, type, title: 'Индивидуальное занятие',
-      capacity: 1, status: 'open', notes: String(p.note || '').slice(0, 300), createdBy: user.name || 'ученик', hall, origin: 'request' });
-    try { return { slotId: sid, bookingId: book_(user.role === 'client' ? user : { role: 'client', clientId: cid }, { slotId: sid }) }; }
-    catch (e) { del_('slots', sid); throw e; }
-  } finally { lock.releaseLock(); }
+  // Лок уже взят в api_ (действие объявлено write:true). Второй waitLock и releaseLock
+  // в finally снимали внешнюю блокировку раньше времени — защита от гонок ломалась.
+  const wins = tbl_('avail').rows.filter(w => w.trainerId === t.id && w.date === p.date);
+  const w = wins.find(x => availFree_(x).some(q => q[0] <= a && b <= q[1]));
+  if (!w) throw new Error('Это время у тренера уже занято — выберите другое');
+  // зал: из «окна», иначе любой, где есть место
+  const halls = w.hall ? [w.hall] : hallList_();
+  const hall = halls.find(h => hallFits_(h, p.date, a, b)) || (halls.length ? null : '');
+  if (hall === null) throw new Error(w.hall ? 'В зале «' + w.hall + '» в это время нет места — выберите другое время' : 'Все залы в это время заняты — выберите другое время');
+  const ty = tbl_('dict').rows.find(x => x.group === 'type' && typeKind_(x.id) === 'ind' && x.active !== false);
+  const type = ty ? ty.id : 'ind';
+  const sid = insert_('slots', { date: p.date, time: mh_(a), hours: len / 60, trainerId: t.id, trainerName: t.name, type, title: 'Индивидуальное занятие',
+    capacity: 1, status: 'open', notes: String(p.note || '').slice(0, 300), createdBy: user.name || 'ученик', hall, origin: 'request' });
+  try { return { slotId: sid, bookingId: book_(user.role === 'client' ? user : { role: 'client', clientId: cid }, { slotId: sid }) }; }
+  catch (e) { del_('slots', sid); throw e; }
 }
 /** Слот, созданный заявкой ученика, освобождается, если заявку отклонили или ученик её отменил. */
 function requestSlotFree_(s) {
@@ -1781,7 +1808,11 @@ function mediaAdd_(user, p) {
     clientIds: cids.join(','), names: cids.map(id => nameOf_('clients', id)).join(', '), fileId: '', url: isLink ? url : '', mime: '', size: 0,
     preview: /^data:image\/jpeg;base64,/.test(String(p.preview || '')) && String(p.preview).length <= 48000 ? p.preview : '', author: user.name, createdAt: now_() };
   if (!isLink) {
-    const bytes = Utilities.base64Decode(String(p.data));
+    const b64 = String(p.data || '').replace(/^data:[^;]+;base64,/, '');
+    // размер оцениваем по длине base64 ДО декодирования: иначе файл на 30 МБ сначала разворачивается в памяти
+    if (Math.floor(b64.replace(/[^A-Za-z0-9+/=]/g, '').length * 3 / 4) > MEDIA_MAX + 4096)
+      throw new Error('Файл больше 25 МБ. Длинное видео загрузите на YouTube, Google Диск или VK и добавьте ссылкой.');
+    const bytes = Utilities.base64Decode(b64);
     if (bytes.length > MEDIA_MAX) throw new Error('Файл больше 25 МБ. Длинное видео загрузите на YouTube, Google Диск или VK и добавьте ссылкой.');
     const mime = String(p.mime || 'application/octet-stream');
     if (!/^(image|video)\//.test(mime)) throw new Error('Можно загружать только фото и видео');
@@ -1902,9 +1933,12 @@ function hallSave_(user, p) {
     if (h.thumbId) trashFile_(h.thumbId);
     h.fileId = fid; h.thumbId = p.thumb ? hallStoreImg_(p.thumb, name + ' — уменьшенное', 600000) : '';
   }
-  if (p.parallel !== undefined) { // сколько занятий одновременно (несколько тренеров с учениками)
-    const par = hallPar_(); if (oldName && oldName !== name) delete par[oldName];
-    par[name] = Math.min(Math.max(Math.round(+p.parallel) || 1, 1), 20);
+  if (p.parallel !== undefined || (oldName && oldName !== name)) {
+    // сколько занятий одновременно (несколько тренеров с учениками);
+    // при переименовании переносим значение на новое имя, иначе в карте оставался старый ключ
+    const par = hallPar_();
+    if (oldName && oldName !== name && par[oldName] !== undefined) { par[name] = par[oldName]; delete par[oldName]; }
+    if (p.parallel !== undefined) par[name] = Math.min(Math.max(Math.round(+p.parallel) || 1, 1), 20);
     setSetting_('hallPar', JSON.stringify(par));
   }
   h.updatedAt = now_();
@@ -1966,6 +2000,7 @@ function hallDel_(user, p) {
   trashFile_(h.fileId); trashFile_(h.thumbId);
   hallMore_(h).forEach(x => { trashFile_(x.f); trashFile_(x.t); });
   mdelete_('halls', h);
+  hallUnlist_(h.name); // иначе удалённый зал остаётся в формах слотов и аренды
   return true;
 }
 /** Залы с сайта: название, адрес, площадь и фото. Совпадающие по названию привязываются к залам приложения. */
@@ -1983,7 +2018,9 @@ function hallsImport_() {
       const used = all.map(x => x.name);
       const match = appHalls.find(a => used.indexOf(a) < 0 && norm(sh.name).indexOf(norm(a)) === 0)
         || appHalls.find(a => used.indexOf(a) < 0 && norm(a).split(' ').every(w => norm(sh.name).split(' ').indexOf(w) >= 0));
-      h = { id: newId_(10), name: match || String(sh.name), fileId: '', thumbId: '', src: sh._id };
+      const nm = String(sh.name || '').replace(/,/g, ' ').trim() || 'Зал';
+      h = { id: newId_(10), name: match || nm, fileId: '', thumbId: '', src: sh._id };
+      if (!match) hallListAdd_(nm); // импортированный зал должен появиться в формах слотов и аренды
       added++;
     } else updated++;
     h.full = String(sh.name || ''); h.address = String(sh.address || ''); h.area = Number(sh.area) || '';
@@ -2010,9 +2047,10 @@ function saveNews_(user, p) {
   if (p.del) list = list.filter(n => n.id !== p.del);
   if (p.item) {
     const it = p.item, roles = ['admin', 'manager', 'trainer', 'client'];
-    const r = (it.items && it.items[0] && it.items[0].r || []).filter(x => roles.indexOf(x) >= 0);
+    const first = (it.items && it.items[0]) || {}; // без записи в items был TypeError
+    const r = (first.r || []).filter(x => roles.indexOf(x) >= 0);
     list.unshift({ id: String(it.id).slice(0, 30), date: String(it.date || '').slice(0, 12), title: String(it.title || '').slice(0, 120),
-      items: [{ t: String(it.items[0].t || '').slice(0, 2000), r: r }], custom: 1 });
+      items: [{ t: String(first.t || '').slice(0, 2000), r: r }], custom: 1 });
   }
   list = list.slice(0, 30);
   setSetting_('news_custom', JSON.stringify(list));
