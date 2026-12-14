@@ -234,7 +234,7 @@ function resetAdminPassword() {
   if (!u) { createUser_({ login: 'admin', password: pass, role: 'admin', name: 'Администратор', mustChange: true }); }
   else {
     const salt = newId_(16);
-    update_('users', u.id, { salt, passHash: hash_(pass, salt), active: true, mustChange: true, role: 'admin' });
+    update_('users', u.id, { salt, passHash: newHashSafe_(pass, salt), active: true, mustChange: true, role: 'admin' });
   }
   Logger.log('Логин: admin  Новый пароль: ' + pass);
 }
@@ -806,6 +806,52 @@ function hash_(pass, salt) {
   }
   return h;
 }
+// --- Защита паролей: PBKDF2-HMAC-SHA256 (готового PBKDF2 в Apps Script нет) ---
+// Старый формат (hash_) продолжает работать и тихо переводится на новый при успешном входе.
+const PASS_ITERS = 2000;
+function sameStr_(a, b) {
+  a = String(a == null ? '' : a); b = String(b == null ? '' : b);
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+function pbkdf2_(pass, salt, iters) {
+  const sgn = n => { n &= 255; return n > 127 ? n - 256 : n; };
+  // один блок на 32 байта: HMAC(пароль, соль || INT(1)), затем цепочка XOR
+  let u = Utilities.computeHmacSha256Signature(String(salt) + String.fromCharCode(0, 0, 0, 1), String(pass), Utilities.Charset.UTF_8);
+  const acc = u.slice();
+  for (let i = 1; i < iters; i++) {
+    u = Utilities.computeHmacSha256Signature(u, String(pass), Utilities.Charset.UTF_8);
+    for (let j = 0; j < acc.length; j++) acc[j] = sgn((acc[j] & 255) ^ (u[j] & 255));
+  }
+  return acc.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function hashV2_(pass, salt, iters) {
+  iters = iters || PASS_ITERS;
+  return 'p2$' + iters + '$' + pbkdf2_(pass, salt, iters);
+}
+/** Проверить пароль по сохранённому хэшу — нового или старого формата. */
+function passOk_(pass, salt, stored) {
+  stored = String(stored || '');
+  if (stored.indexOf('p2$') === 0) {
+    const x = stored.split('$');
+    return sameStr_(pbkdf2_(String(pass), salt, Number(x[1]) || PASS_ITERS), x[2] || '');
+  }
+  return sameStr_(hash_(String(pass), salt), stored);
+}
+/**
+ * Создать хэш, но только если новый формат в этой среде реально проверяется.
+ * Если PBKDF2 почему-то не отработал — тихо возвращаем старый формат: лучше слабее,
+ * чем заблокированный вход. Новый формат проверяется при следующем входе автоматически.
+ */
+function newHashSafe_(pass, salt) {
+  try {
+    const h = hashV2_(pass, salt);
+    if (passOk_(String(pass), salt, h)) return h;
+  } catch (e) { /* остаёмся на старом формате */ }
+  return hash_(String(pass), salt);
+}
 function randomPassword_() {
   const a = 'abcdefghjkmnpqrstuvwxyz23456789';
   let s = '';
@@ -824,7 +870,7 @@ function createUser_(p) {
   return insert_('users', {
     login: String(p.login).trim(), name: p.name || p.login, role: p.role,
     trainerId: p.trainerId || '', clientId: p.clientId || '', active: true,
-    mustChange: !!p.mustChange, salt, passHash: hash_(p.password, salt)
+    mustChange: !!p.mustChange, salt, passHash: newHashSafe_(p.password, salt)
   });
 }
 
@@ -835,11 +881,19 @@ function login_(p) {
   const fails = Number(cache.get(failKey) || 0);
   if (fails >= 8) throw new Error('Слишком много попыток. Подождите 15 минут.');
   const u = tbl_('users').rows.find(x => String(x.login).toLowerCase() === login && x.active); // регистр букв в логине не важен
-  if (!u || hash_(String(p.password || ''), u.salt) !== u.passHash) {
+  if (!u || !passOk_(String(p.password || ''), u.salt, u.passHash)) {
     cache.put(failKey, String(fails + 1), 900);
     throw new Error('Неверный логин или пароль');
   }
   cache.remove(failKey);
+  // старый хэш — тихо переводим на PBKDF2 при успешном входе
+  if (String(u.passHash).indexOf('p2$') !== 0) {
+    try {
+      const salt = newId_(16), ph = newHashSafe_(String(p.password || ''), salt);
+      if (ph.indexOf('p2$') !== 0) return newSession_(u); // новый формат не заработал — не мигрируем
+      withLock_(() => update_('users', u.id, { salt, passHash: ph }));
+    } catch (e) { /* миграция не критична */ }
+  }
   return newSession_(u);
 }
 /** Новая сессия пользователя (вход по паролю или по одноразовой ссылке из бота). */
@@ -888,10 +942,10 @@ function pubUser_(u) {
 }
 
 function changePassword_(user, p) {
-  if (hash_(String(p.old || ''), user.salt) !== user.passHash) throw new Error('Текущий пароль неверный');
+  if (!passOk_(String(p.old || ''), user.salt, user.passHash)) throw new Error('Текущий пароль неверный');
   if (String(p.new || '').length < 8) throw new Error('Новый пароль — минимум 8 символов');
   const salt = newId_(16);
-  update_('users', user.id, { salt, passHash: hash_(p.new, salt), mustChange: false });
+  update_('users', user.id, { salt, passHash: newHashSafe_(p.new, salt), mustChange: false });
   if (user.login === 'admin') setSetting_('Первичный пароль admin', '(изменён)');
   return true;
 }
@@ -913,7 +967,7 @@ function saveUser_(admin, p) {
     if (p.id === admin.id && (data.role !== 'admin' || !data.active)) throw new Error('Нельзя снять права с самого себя');
     if (p.password) {
       if (String(p.password).length < 8) throw new Error('Пароль — минимум 8 символов');
-      data.salt = newId_(16); data.passHash = hash_(p.password, data.salt); data.mustChange = true;
+      data.salt = newId_(16); data.passHash = newHashSafe_(p.password, data.salt); data.mustChange = true;
     }
     update_('users', p.id, data);
     if (!data.active || p.password) { // завершить сессии
