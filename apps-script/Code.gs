@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Клуб корпоративных бальных танцев — учёт занятий.
  * Серверная часть (Google Apps Script, привязанный к Google Таблице).
  *
@@ -759,10 +759,30 @@ function setSetting_(k, v) {
   } else insert_('settings', { key: k, value: String(v) });
 }
 
+/**
+ * Выполнить раздел под блокировкой скрипта. Внутри блокировки нельзя ходить в сеть:
+ * медленный Telegram держал её десятки секунд, и другие запросы падали с «Таймаут блокировки»
+ * (такая ошибка уже была в журнале 06.11.2026). Поэтому сообщения внутри копятся в _tgQueue,
+ * а отправляются уже после releaseLock — блокировка остаётся короткой.
+ */
 function withLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
-  try { return fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
+  const outer = (_tgQueue === null);   // мы верхний уровень, если очередь ещё не создана
+  const parent = _tgQueue;
+  _tgQueue = [];
+  let res, err;
+  try { res = fn(); } catch (e) { err = e; }
+  const q = _tgQueue;
+  _tgQueue = parent;
+  try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  // вложенный вызов возвращает своё в родительскую очередь, верхний — отправляет
+  if (q.length) {
+    if (outer && typeof tgFlush_ === 'function') { try { tgFlush_(q); } catch (e) { /* отправка не должна ломать запрос */ } }
+    else if (parent) parent.push.apply(parent, q);
+  }
+  if (err) throw err;
+  return res;
 }
 
 // ---------------------------------------------------------------------------
@@ -1773,8 +1793,11 @@ function bookingAsk_(b, s) {
     const kb = { inline_keyboard: [[{ text: '✅ Подтвердить', callback_data: 'ba:' + b.id }, { text: '✖ Отклонить', callback_data: 'bd:' + b.id }]] };
     _tgCollect = [];
     try {
-      tgNotify_('trainer', s.trainerId, text, kb);
-      tbl_('users').rows.filter(u => u.active && (u.role === 'admin' || u.role === 'manager')).forEach(u => tgNotify_('user', u.id, text, kb));
+      // здесь нужны id отправленных сообщений, чтобы потом снять кнопки, — отправляем сразу
+      tgNow_(() => {
+        tgNotify_('trainer', s.trainerId, text, kb);
+        tbl_('users').rows.filter(u => u.active && (u.role === 'admin' || u.role === 'manager')).forEach(u => tgNotify_('user', u.id, text, kb));
+      });
     } finally {
       const sent = _tgCollect; _tgCollect = null;
       if (sent.length) update_('bookings', b.id, { askMsgs: JSON.stringify({ t: text, m: sent }) });

@@ -742,6 +742,7 @@ function presentData_(user, p) {
 // Открытки: отправка картинки в Telegram ученику или участникам мероприятия
 // ---------------------------------------------------------------------------
 function tgPhoto_(chatId, blob, caption) {
+  if (_tgQueue) { _tgQueue.push(['p', chatId, blob, caption]); return true; } // уйдёт после releaseLock
   const token = tgToken_();
   if (!token) throw new Error('Бот не подключён');
   const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendPhoto', { method: 'post', muteHttpExceptions: true,

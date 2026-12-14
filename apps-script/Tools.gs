@@ -337,6 +337,25 @@ function tgCall_(method, payload) {
   return j.result;
 }
 let _tgCollect = null; // если массив — сюда пишутся [chatId, messageId] отправленных сообщений (чтобы потом их обновить)
+let _tgQueue = null;   // если массив — сообщения копятся и уходят после снятия блокировки (см. withLock_)
+/** Отправить всё отложенное. Вызывается ПОСЛЕ releaseLock, чтобы сеть не держала блокировку. */
+function tgFlush_(q) {
+  if (!q || !q.length) return;
+  const prev = _tgQueue; _tgQueue = null;
+  try {
+    q.forEach(m => {
+      try {
+        if (m[0] === 'p') { if (typeof tgPhoto_ === 'function') tgPhoto_(m[1], m[2], m[3]); }
+        else tgSend_(m[1], m[2], m[3]);
+      } catch (e) { /* одна ошибка не должна рвать остальные */ }
+    });
+  } finally { _tgQueue = prev; }
+}
+/** Выполнить отправку немедленно, не откладывая: там, где важен результат и id сообщения. */
+function tgNow_(fn) {
+  const prev = _tgQueue; _tgQueue = null;
+  try { return fn(); } finally { _tgQueue = prev; }
+}
 /** Чат, в который больше не достучаться: бот заблокирован, пользователь удалён, чат не найден. */
 const TG_DEAD_RE = /bot was blocked|user is deactivated|chat not found|bot can't initiate|PEER_ID_INVALID|CHAT_WRITE_FORBIDDEN/i;
 /**
@@ -345,6 +364,7 @@ const TG_DEAD_RE = /bot was blocked|user is deactivated|chat not found|bot can't
  * Возвращает true/false, как раньше: вызывающий код менять не нужно.
  */
 function tgSend_(chatId, text, markup) {
+  if (_tgQueue) { _tgQueue.push(['t', chatId, text, markup]); return true; } // уйдёт после releaseLock
   const p = { chat_id: chatId, text: text, parse_mode: 'HTML', disable_web_page_preview: true };
   if (markup) p.reply_markup = markup;
   for (let attempt = 0; attempt < 3; attempt++) {
