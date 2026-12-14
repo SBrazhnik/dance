@@ -684,8 +684,12 @@ function botNext_(r) {
 }
 function botSent_() { return parseJson_(PropertiesService.getScriptProperties().getProperty('tgSent'), {}) || {}; }
 function botSentSave_(o) {
+  const td = today_();
+  // защита от повторов нужна только на сегодня: вчерашние ключи удаляем, чтобы свойства скрипта
+  // не уперлись в лимит 9 КБ и дневная рассылка не падала
+  Object.keys(o).forEach(k => { if (String(o[k]) < td) delete o[k]; });
   const keys = Object.keys(o);
-  if (keys.length > 1500) keys.sort((a, b) => String(o[a]).localeCompare(String(o[b]))).slice(0, keys.length - 1200).forEach(k => delete o[k]);
+  if (keys.length > 400) keys.sort((a, b) => String(o[a]).localeCompare(String(o[b]))).slice(0, keys.length - 400).forEach(k => delete o[k]);
   PropertiesService.getScriptProperties().setProperty('tgSent', JSON.stringify(o));
 }
 function botInactive_(days) {

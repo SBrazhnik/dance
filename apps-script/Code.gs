@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Клуб корпоративных бальных танцев — учёт занятий.
  * Серверная часть (Google Apps Script, привязанный к Google Таблице).
  *
@@ -7,7 +7,7 @@
  */
 
 const CLUB_NAME = 'Клуб корпоративных бальных танцев';
-const APP_VER = '2026-12-14.1'; // меняется при каждом обновлении — открытые страницы предложат перезагрузку
+const APP_VER = '2026-12-14.2'; // меняется при каждом обновлении — открытые страницы предложат перезагрузку
 const STAFF = ['admin', 'manager'];
 const ALL = ['admin', 'manager', 'trainer', 'client'];
 const SESSION_DAYS = 30;
@@ -889,7 +889,7 @@ function pubUser_(u) {
 
 function changePassword_(user, p) {
   if (hash_(String(p.old || ''), user.salt) !== user.passHash) throw new Error('Текущий пароль неверный');
-  if (String(p.new || '').length < 6) throw new Error('Новый пароль — минимум 6 символов');
+  if (String(p.new || '').length < 8) throw new Error('Новый пароль — минимум 8 символов');
   const salt = newId_(16);
   update_('users', user.id, { salt, passHash: hash_(p.new, salt), mustChange: false });
   if (user.login === 'admin') setSetting_('Первичный пароль admin', '(изменён)');
@@ -912,7 +912,7 @@ function saveUser_(admin, p) {
   if (p.id) {
     if (p.id === admin.id && (data.role !== 'admin' || !data.active)) throw new Error('Нельзя снять права с самого себя');
     if (p.password) {
-      if (String(p.password).length < 6) throw new Error('Пароль — минимум 6 символов');
+      if (String(p.password).length < 8) throw new Error('Пароль — минимум 8 символов');
       data.salt = newId_(16); data.passHash = hash_(p.password, data.salt); data.mustChange = true;
     }
     update_('users', p.id, data);
@@ -925,7 +925,7 @@ function saveUser_(admin, p) {
     }
     return p.id;
   }
-  if (String(p.password || '').length < 6) throw new Error('Пароль — минимум 6 символов');
+  if (String(p.password || '').length < 8) throw new Error('Пароль — минимум 8 символов');
   return createUser_(Object.assign(data, { password: p.password, mustChange: true }));
 }
 

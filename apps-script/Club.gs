@@ -1528,7 +1528,7 @@ function availFor_(user) {
 function saveAvail_(user, p) {
   const trainerId = user.role === 'trainer' ? user.trainerId : req_(p.trainerId, 'Выберите тренера');
   const t = must_('trainers', trainerId, 'Тренер');
-  if (!isDate_(p.date)) throw new Error('Укажите дату');
+  if (!isDate_(p.date) || p.date < today_()) throw new Error('Укажите дату не раньше сегодняшней');
   const a = hm_(p.from), b = hm_(p.to);
   if (a < 0 || b < 0 || b - a < 30) throw new Error('Укажите время: «с» раньше «до», не меньше 30 минут');
   const d = { trainerId, trainerName: t.name, from: mh_(a), to: mh_(b), hall: String(p.hall || '').trim(), note: String(p.note || '').slice(0, 300) };
@@ -1556,6 +1556,7 @@ function requestInd_(user, p) {
   if (!isDate_(p.date) || p.date < today_()) throw new Error('Выберите дату');
   const a = hm_(p.time), len = Math.round((+p.hours || 1) * 60);
   if (a < 0 || len < 30 || len > 240) throw new Error('Выберите время и длительность');
+  if (p.date === today_() && a < hm2min_(clubNowHM_())) throw new Error('Это время уже прошло — выберите другое');
   const b = a + len;
   // Лок уже взят в api_ (действие объявлено write:true). Второй waitLock и releaseLock
   // в finally снимали внешнюю блокировку раньше времени — защита от гонок ломалась.
@@ -1853,7 +1854,7 @@ function mediaGet_(user, p) {
   if (!o.fileId) return { url: o.url };
   const f = DriveApp.getFileById(o.fileId);
   const res = { driveUrl: f.getUrl(), name: f.getName(), mime: o.mime };
-  if (+o.size <= 8 * 1024 * 1024 || p.full) res.data = Utilities.base64Encode(f.getBlob().getBytes());
+  if (+o.size <= 8 * 1024 * 1024) res.data = Utilities.base64Encode(f.getBlob().getBytes());
   return res;
 }
 
@@ -1888,6 +1889,9 @@ function hallPhoto_(user, p) {
   if (!ph || !ph.f) return { none: 1 };
   const id = (!p.full && ph.t) || ph.f;
   const f = DriveApp.getFileById(id);
+  const size = f.getSize();
+  // в ответ кладём только разумный объём; большой файл открывается по ссылке на Диск
+  if (size > 8 * 1024 * 1024) return { thumb: false, mime: f.getMimeType(), driveUrl: DriveApp.getFileById(ph.f).getUrl(), tooBig: 1 };
   return { thumb: id === ph.t, mime: f.getMimeType(), data: Utilities.base64Encode(f.getBlob().getBytes()), driveUrl: DriveApp.getFileById(ph.f).getUrl() };
 }
 function hallStoreImg_(data, name, maxLen) {
