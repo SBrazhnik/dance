@@ -44,6 +44,7 @@
 4. В редакторе откройте файл `Код.gs` (`Code.gs`), удалите всё и вставьте содержимое [`apps-script/Code.gs`](apps-script/Code.gs).
 5. Нажмите **＋ → HTML**, назовите файл ровно `Index` и вставьте содержимое [`apps-script/Index.html`](apps-script/Index.html).
    Так же добавьте **＋ → Скрипт** `Tools` ([`Tools.gs`](apps-script/Tools.gs)) и **＋ → HTML** `ToolsUI` ([`ToolsUI.html`](apps-script/ToolsUI.html)) — модуль «Инструменты». И **＋ → Скрипт** `Club` ([`Club.gs`](apps-script/Club.gs)) и **＋ → HTML** `ClubUI` ([`ClubUI.html`](apps-script/ClubUI.html)) — модуль «Клуб+».
+   И **＋ → HTML** `Texts` ([`Texts.html`](apps-script/Texts.html)) — тексты инструкций и история «Что нового». Без этого файла разделы «Инструкции» и «Что нового» не откроются.
 6. Нажмите 💾 «Сохранить».
 
 ### 2. Первый запуск
