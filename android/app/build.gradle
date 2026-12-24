@@ -2,9 +2,9 @@ plugins {
     id 'com.android.application'
 }
 
-// Адрес веб-приложения Apps Script. Передаётся при сборке: -PappUrl=https://script.google.com/macros/s/.../exec
+// Адрес веб-приложения клуба (PHP-хостинг cdance.ru). Передаётся при сборке: -PappUrl=https://cdance.ru/
 // Если пусто — приложение спросит адрес при первом запуске.
-def defaultUrl = 'https://script.google.com/macros/s/AKfycbxiFk2Vp8ES7BW8Y6WUnfSHbBkS3w0lxnHS2lmuf2qPfLxGLo5NsJ2rpdlHRA8XDNYI_g/exec'
+def defaultUrl = 'https://cdance.ru/'
 def appUrl = (project.findProperty('appUrl') ?: '').toString().trim() ?: defaultUrl
 def ksFile = System.getenv('KEYSTORE_FILE') ?: 'club.keystore'
 def ksPass = System.getenv('KEYSTORE_PASSWORD') ?: 'danceclub'

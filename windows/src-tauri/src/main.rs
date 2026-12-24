@@ -1,5 +1,5 @@
-// Приложение Клуба танцев для Windows: окно с приложением клуба (Google Apps Script) на встроенном в Windows движке Edge (WebView2).
-// Открывает приложение напрямую с серверов Google — не зависит от настроек браузера и сайта corpdance.ru. Размер — несколько МБ.
+// Приложение Клуба танцев для Windows: окно с приложением клуба (cdance.ru) на встроенном в Windows движке Edge (WebView2).
+// Открывает приложение напрямую с сайта cdance.ru — не зависит от настроек браузера. Размер — несколько МБ.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -11,7 +11,7 @@ const HIDE_BANNER: &str = r#"(function(){ if (location.hostname !== 'script.goog
   function add(){ if (document.getElementById('dc-hide')) return; var s = document.createElement('style'); s.id = 'dc-hide'; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
   add(); document.addEventListener('DOMContentLoaded', add); })();"#;
 
-const APP_URL: &str = "https://script.google.com/macros/s/AKfycbxiFk2Vp8ES7BW8Y6WUnfSHbBkS3w0lxnHS2lmuf2qPfLxGLo5NsJ2rpdlHRA8XDNYI_g/exec";
+const APP_URL: &str = "https://cdance.ru/";
 
 /// Внутри окна — только приложение клуба и вход Google; остальные ссылки открываются в обычном браузере.
 fn inside(u: &tauri::Url) -> bool {
@@ -22,7 +22,8 @@ fn inside(u: &tauri::Url) -> bool {
     }
     let h = u.host_str().unwrap_or("");
     let path = u.path();
-    if h == "script.google.com" || h == "accounts.google.com" || h == "tauri.localhost" || h.ends_with(".googleusercontent.com") {
+    if h == "cdance.ru" || h == "www.cdance.ru"
+        || h == "script.google.com" || h == "accounts.google.com" || h == "tauri.localhost" || h.ends_with(".googleusercontent.com") {
         return true;
     }
     h == "www.google.com" && path.starts_with("/accounts")

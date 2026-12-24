@@ -38,7 +38,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 /**
- * Оболочка для веб-приложения клуба (Google Apps Script).
+ * Оболочка для веб-приложения клуба (cdance.ru).
  * Адрес берётся из сборки (BuildConfig.APP_URL) или вводится при первом запуске.
  */
 public class MainActivity extends Activity {
@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
             }
         });
         printView = pw;
-        pw.loadDataWithBaseURL("https://script.google.com/", html, "text/html", "utf-8", null);
+        pw.loadDataWithBaseURL("https://cdance.ru/", html, "text/html", "utf-8", null);
     }
 
     private void doOpenFile(String name, String mime, String base64) {
@@ -254,7 +254,10 @@ public class MainActivity extends Activity {
 
     private String appUrl() {
         String u = prefs.getString("url", "");
-        if (u.isEmpty()) u = BuildConfig.APP_URL;
+        String def = BuildConfig.APP_URL;
+        // после переезда на свой сервер старый адрес Apps Script в настройках больше не используем
+        if (!u.isEmpty() && def != null && !def.contains("script.google.com") && u.contains("script.google.com")) u = "";
+        if (u.isEmpty()) u = def;
         return u == null ? "" : u.trim();
     }
 
@@ -267,14 +270,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Внутри приложения — только страницы Apps Script; остальное — во внешних приложениях. */
+    /** Внутри приложения — только страницы клуба (cdance.ru); остальное — во внешних приложениях. */
     private boolean route(Uri uri) {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         String host = uri.getHost() == null ? "" : uri.getHost();
         if (scheme.equals("app") && host.equals("settings")) { askUrl(true); return true; }
         if (scheme.equals("app") && host.equals("retry")) { start(); return true; }
         if (scheme.equals("http") || scheme.equals("https")) {
-            if (host.equals("script.google.com") || host.endsWith(".googleusercontent.com")
+            if (host.equals("cdance.ru") || host.equals("www.cdance.ru")
+                    || host.equals("script.google.com") || host.endsWith(".googleusercontent.com")
                     || host.equals("accounts.google.com")) return false;
         }
         openExternal(uri);
@@ -294,7 +298,7 @@ public class MainActivity extends Activity {
     private void askUrl(boolean cancelable) {
         final EditText et = new EditText(this);
         et.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
-        et.setHint("https://script.google.com/macros/s/…/exec");
+        et.setHint("https://cdance.ru");
         et.setText(appUrl());
         FrameLayout box = new FrameLayout(this);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
@@ -328,7 +332,7 @@ public class MainActivity extends Activity {
                 + "<p><a href='app://retry' style='display:inline-block;background:#3F3561;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:bold'>Повторить</a></p>"
                 + "<p><a href='app://settings' style='color:#fff;opacity:.6;font-size:14px'>Изменить адрес приложения</a></p>"
                 + "<p style='opacity:.4;font-size:12px'>" + android.text.Html.escapeHtml(why) + "</p></div></body></html>";
-        web.loadDataWithBaseURL("https://script.google.com/", html, "text/html", "utf-8", null);
+        web.loadDataWithBaseURL("https://cdance.ru/", html, "text/html", "utf-8", null);
     }
 
     @Override
