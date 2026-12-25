@@ -2,47 +2,29 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Клуб корпоративных бальных танцев</title>
-<meta name="description" content="Приложение клуба корпоративных бальных танцев: абонементы, запись на занятия, расписание">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клуб корпоративных бальных танцев — новый адрес</title>
 <meta name="theme-color" content="#121721">
-<script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/icon-32.png">
-<link rel="apple-touch-icon" href="/icons/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CorpDance">
 <style>
-  html, body { margin: 0; height: 100%; background: #121721; overflow: hidden; }
-  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #121721; }
-  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: #121721 url(/brand/dancers.jpg) center 58%/min(560px, 120vw) no-repeat; color: #fff; font: 16px -apple-system, Segoe UI, Roboto, Arial, sans-serif; transition: opacity .4s; z-index: 2; text-align: center; padding: 20px; }
-  #splash img { width: min(320px, 80vw); height: auto; }
-  #splash b { font-size: 19px; }
-  #splash small { opacity: .75; }
-  #splash a { color: #C9B8FF; }
-  #splash.hide { opacity: 0; pointer-events: none; }
+  html,body{margin:0;height:100%;background:#121721;color:#fff}
+  body{display:flex;align-items:center;justify-content:center;text-align:center;font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;padding:24px;box-sizing:border-box}
+  main{max-width:560px}
+  img{width:min(300px,70vw);height:auto;display:block;margin:0 auto 22px}
+  h1{font-size:24px;margin:0 0 10px}
+  p{opacity:.8;margin:0 0 22px}
+  a.b{display:inline-block;background:#C9B8FF;color:#121721;border-radius:12px;padding:14px 26px;font-weight:600;text-decoration:none}
+  a{color:#C9B8FF}
+  small{display:block;opacity:.55;margin-top:18px}
 </style>
 </head>
 <body>
-<div id="splash"><img src="/brand/logo-full-v.png" alt="Клуб корпоративных бальных танцев"><small id="msg">Загрузка…</small></div>
-<iframe id="app" title="Клуб корпоративных бальных танцев" allow="clipboard-read; clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
-<script>
-  // Адрес веб-приложения Google Apps Script. Если развёртывание поменяется — достаточно исправить его здесь.
-  var EXEC = 'https://script.google.com/macros/s/AKfycbxiFk2Vp8ES7BW8Y6WUnfSHbBkS3w0lxnHS2lmuf2qPfLxGLo5NsJ2rpdlHRA8XDNYI_g/exec';
-  var q = location.search || '';
-  var f = document.getElementById('app');
-  f.src = EXEC + q;
-  // одноразовый код входа не оставляем в адресной строке и истории
-  if (/[?&]code=/.test(q) && history.replaceState) history.replaceState(null, '', location.pathname);
-  var sp = document.getElementById('splash');
-  f.addEventListener('load', function () { setTimeout(function () { sp.classList.add('hide'); }, 600); });
-  setTimeout(function () {
-    if (!sp.classList.contains('hide')) document.getElementById('msg').innerHTML = 'Долго грузится… <a href="' + EXEC + q + '">Открыть напрямую</a>' + (/Windows/.test(navigator.userAgent) ? '<br>или <a href="/windows/">приложение для Windows</a>' : '');
-  }, 15000);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
-</script>
+<main>
+  <img src="/brand/logo-full-v.png" alt="Клуб корпоративных бальных танцев">
+  <h1>Приложение переехало</h1>
+  <p>Теперь приложение клуба открывается по новому адресу <b>cdance.ru</b>.<br>Нажмите кнопку — откроется то же приложение с вашими данными.</p>
+  <a class="b" href="https://cdance.ru/">Перейти на cdance.ru →</a>
+  <small>Если кнопка не сработала, наберите адрес вручную: cdance.ru</small>
+</main>
+<script>setTimeout(function(){location.replace('https://cdance.ru/');}, 5000);</script>
 </body>
 </html>
